@@ -4,6 +4,10 @@
 
 D21 publishes an approved candidate on a separate branch/draft PR and a public prerelease. Original ZIP/video bytes and their historical preparation metadata remain intact. A release attestation maps hashes to the actual public commit, distinguishing publication documentation and declared Git line-ending normalization from executable changes. Main merge and Devpost submission remain separate; a release is not evidence of independent-user effectiveness. [Publication record](PUBLICATION_2026-11-26.md).
 
+### Merge outcome — 2026-12-04
+
+The participant later requested that PR #1 merge. It entered `main` as merge commit `019d87db73528370904fecee3d51c371ff51be69`; the exact merge commit passed [Windows CI](https://github.com/piecemakerz/Ripple/actions/runs/47347712106). The prerelease tag remains pinned to the separately verified candidate commit; the merge added no artifact rebuild. Devpost submission and independent efficacy remain separate.
+
 ## Review revisions, request receipts and source freshness — 2026-11-26
 
 D20 addresses the preceding D19 findings. Every review write carries an expected revision and UUID request identity. The fingerprint includes operation, change, item and input. A transaction validates the revision, updates the review, appends an immutable event and saves a Mutation receipt. Exact retries return the current detail without replaying the write; reused IDs with different input and stale revisions are 409 errors. Content-identical fresh requests may create a receipt without another revision/event. The one-process synchronous mutation boundary remains. Legacy reviews derive revision from preserved event count, avoiding a history rewrite. Review receipts alone do not classify the built-in workspace as imported context.

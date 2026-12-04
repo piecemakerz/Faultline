@@ -1,5 +1,13 @@
 # Ripple execution plan
 
+## Merge the approved candidate — 2026-12-04
+
+1. [complete] Merge the reviewed candidate PR #1 into `main` with the expected PR head SHA.
+2. [complete] Confirm merge commit `019d87db73528370904fecee3d51c371ff51be69` passed Windows `npm ci`, `npm run verify` and `npm run doctor`.
+3. [complete] Fast-forward the clean local `main` checkout and update current README/status links. Preserve prerelease tag `v0.1.0-hackathon.20261126` on its verified candidate commit.
+
+Next: complete participant-specific facts, confirm submission-compatible video playback and submit on Devpost. These remain separate from merging; independent-user efficacy is still unmeasured.
+
 ## Publish the approved verified candidate — 2026-11-26
 
 1. [complete] Approved artifact hashes and all 513 source-file hashes rechecked; candidate published as `b577290` on `codex/hackathon-verified-20261126`. Executable inputs preserved.

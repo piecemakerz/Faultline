@@ -1,5 +1,11 @@
 # 가설과 검증 기록
 
+## X22 검증 후보 main 병합 — 2026-12-04 (사후 실행 기록)
+
+- **확인 범위:** 사용자 요청 후 공개 PR #1의 head/base, 병합 가능 상태와 exact-head CI를 확인하고 expected head SHA를 지정해 병합했다.
+- **관측 결과:** `d47c539`의 Windows CI 성공 뒤 PR이 merge commit `019d87db73528370904fecee3d51c371ff51be69`으로 닫혔다. GitHub `main`이 merge SHA와 일치한다. [해당 SHA의 Windows CI](https://github.com/piecemakerz/Ripple/actions/runs/47347712106)에서 `npm ci`, `npm run verify`, `npm run doctor`가 성공했다. release tag는 여전히 `b577290613ad72f31cac1f16974065c17e773625`을 가리킨다.
+- **한계:** 검증은 빌드·테스트·별도 프로세스 doctor 및 GitHub 상태를 확인한다. 독립 사용자 효용, Devpost 접수, 영상의 Devpost 호스팅 재생은 관측하지 않았다. 브랜치 보호 상세 endpoint는 연결 도구에서 403으로 읽을 수 없었지만 GitHub의 병합은 성공했고 merge commit CI도 통과했다.
+
 ## X21 공개 전달 검증 — 2026-11-26
 
 - D21과 사용자 명시 승인. 승인된 ZIP/영상 및 source manifest를 다시 hash 검사한 뒤 공개한다. 새 브랜치의 runtime/test/fixture는 검증본과 같아야 하며, 문서 갱신과 Git의 선언된 줄바꿈 정규화는 구분한다.

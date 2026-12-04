@@ -1,5 +1,9 @@
 # Current status
 
+## Verified candidate merged — 2026-12-04 KST
+
+[PR #1](https://github.com/piecemakerz/Ripple/pull/1) merged into `main` as `019d87db73528370904fecee3d51c371ff51be69`. The merge commit's [Windows CI](https://github.com/piecemakerz/Ripple/actions/runs/47347712106) passed `npm ci`, `npm run verify` and `npm run doctor`. The local `main` branch was fast-forwarded to the merged commit and is clean. The approved prerelease tag remains fixed on `b577290613ad72f31cac1f16974065c17e773625`; no artifacts were rebuilt. Devpost submission and independent-user effectiveness remain unverified.
+
 ## Approved public delivery — 2026-11-26 KST
 
 **Published.** [Draft PR #1](https://github.com/piecemakerz/Ripple/pull/1) exposes `codex/hackathon-verified-20261126`; [prerelease v0.1.0-hackathon.20261126](https://github.com/piecemakerz/Ripple/releases/tag/v0.1.0-hackathon.20261126) is fixed to `b577290613ad72f31cac1f16974065c17e773625`. Its [exact-commit Verify Ripple run](https://github.com/piecemakerz/Ripple/actions/runs/45768805050) passed before publication. Main remains `e7d28a7`, unmerged. Later PR documentation commits record publication without moving the release tag.

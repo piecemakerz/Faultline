@@ -2,6 +2,10 @@
 
 The participant explicitly approved publishing the verified source on a new branch and draft PR, plus the matching ZIP/video in a GitHub release. Publication completed on **2026-11-26 at 15:38 KST**. The release and all five attachments are publicly accessible. Main remains unmerged; no Devpost submission was performed.
 
+## Follow-up: merge into main — 2026-12-04 KST
+
+At the participant's later request, [PR #1](https://github.com/piecemakerz/Ripple/pull/1) merged as `019d87db73528370904fecee3d51c371ff51be69`. [Windows CI](https://github.com/piecemakerz/Ripple/actions/runs/47347712106) passed `npm ci`, `npm run verify` and `npm run doctor` on that exact merge commit. The release tag and five verified assets remain unchanged on candidate commit `b577290613ad72f31cac1f16974065c17e773625`. The local `main` checkout is at the merge commit. This update does not record a Devpost submission or independent-user result.
+
 - [Public candidate branch](https://github.com/piecemakerz/Ripple/tree/codex/hackathon-verified-20261126)
 - [Draft PR #1](https://github.com/piecemakerz/Ripple/pull/1), targeting main
 - [Public prerelease and five attachments](https://github.com/piecemakerz/Ripple/releases/tag/v0.1.0-hackathon.20261126)

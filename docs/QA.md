@@ -1,5 +1,9 @@
 # Verification record
 
+## Candidate merge — 2026-12-04 KST
+
+PR #1 merged at `019d87db73528370904fecee3d51c371ff51be69`; the GitHub PR state is closed/merged and `main` points to that commit. The exact merge commit's [Windows run](https://github.com/piecemakerz/Ripple/actions/runs/47347712106) completed successfully: `npm ci`, `npm run verify`, `npm run doctor`. The incoming PR head had already passed its own CI. The annotated prerelease tag still resolves to candidate `b577290613ad72f31cac1f16974065c17e773625`; the merge did not replace or rebuild release files.
+
 ## Approved candidate publication — 2026-11-26 KST
 
 D21/X21. [Draft PR #1](https://github.com/piecemakerz/Ripple/pull/1) is open and draft; main remains `e7d28a7`. Candidate `b577290613ad72f31cac1f16974065c17e773625` passed [Verify Ripple](https://github.com/piecemakerz/Ripple/actions/runs/45768805050). The annotated tag and [public prerelease](https://github.com/piecemakerz/Ripple/releases/tag/v0.1.0-hackathon.20261126) stay on that commit, independently of later publication-documentation commits.

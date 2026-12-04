@@ -7,7 +7,7 @@
 
 Ripple is a local change-impact workbench. Follow a changed assumption to the decisions and tasks that depend on it, inspect the original evidence, and record a review decision. Built for the [Relate by Neo4j Hackathon](https://relate.devpost.com/).
 
-**Verified candidate:** [ZIP, 110-second video and checksums](https://github.com/piecemakerz/Ripple/releases/tag/v0.1.0-hackathon.20261126) · [Draft PR #1](https://github.com/piecemakerz/Ripple/pull/1) · [Successful candidate CI](https://github.com/piecemakerz/Ripple/actions/runs/45768805050). Use the candidate branch below; main remains the earlier version while the PR is a draft. Public downloads were verified without signing in. This release is not a Devpost submission.
+**Verified candidate:** [ZIP, 110-second video and checksums](https://github.com/piecemakerz/Ripple/releases/tag/v0.1.0-hackathon.20261126) · [Merged PR #1](https://github.com/piecemakerz/Ripple/pull/1) · [Main CI](https://github.com/piecemakerz/Ripple/actions/runs/47347712106). The reviewed work is now in `main`; the prerelease and its approved assets remain fixed to candidate commit `b577290`. Public downloads were verified without signing in. This release is not a Devpost submission.
 
 ![Ripple follows an actual API change to its judge-store package](docs/evidence/improvements-2026-11-26/07-final-case-map.jpg)
 
@@ -18,7 +18,7 @@ Choose **Language → 한국어** in the top bar for Korean, or **English** to s
 Validated on **Windows x64 with Node 22.17.1**; Node **22.12+** is required. Native Relate platform packages install through npm. Other operating systems have not been verified. No AI API key, Python, Rust toolchain, or separate database server is needed.
 
 ```powershell
-git clone --branch codex/hackathon-verified-20261126 https://github.com/piecemakerz/Ripple.git
+git clone https://github.com/piecemakerz/Ripple.git
 cd Ripple
 npm ci
 npm run evaluate:ripple:demo
@@ -26,7 +26,7 @@ npm run evaluate:ripple:demo
 
 Open the **full case URL printed by the command** (normally **http://127.0.0.1:4326**). It selects an actual Ripple review API change and **Rebuild the judge store after the API change**, two links away. Explore **four review targets across four paths**, open the original worker code, then apply explicitly. Record **Keep / Revise / Defer** with a reason and **Save & continue**. The saved change/item URL restores the review after reload or restart. **Decision brief → Download brief** exports saved reasons, paths, source versions and original evidence. The independent language preference is excluded. A decision records intended work, not completion.
 
-This command builds the app and prepares a separate persistent store outside the repository; retain its printed directory and stop its owner before reopening. The [actual change case](docs/RIPPLE_CHANGE_CASE.md) uses six frozen code excerpts and four manually confirmed connections. Preparation uses 21 API writes; source reading and graph-authoring time remain unmeasured. The graph is AI-curated, not automatically extracted or independently human-validated. Use the candidate branch shown above or its matching source package; main remains the earlier version while the PR is a draft. See the [publication record](docs/PUBLICATION_2026-11-26.md) and [judge runbook](docs/HACKATHON_SUBMISSION.md).
+This command builds the app and prepares a separate persistent store outside the repository; retain its printed directory and stop its owner before reopening. The [actual change case](docs/RIPPLE_CHANGE_CASE.md) uses six frozen code excerpts and four manually confirmed connections. Preparation uses 21 API writes; source reading and graph-authoring time remain unmeasured. The graph is AI-curated, not automatically extracted or independently human-validated. Use the current `main` source or the matching release package. See the [publication record](docs/PUBLICATION_2026-11-26.md) and [judge runbook](docs/HACKATHON_SUBMISSION.md).
 
 Review saves reject stale revisions and preserve the draft for explicit comparison. Retrying the same request does not duplicate history. New document versions appear beside preserved evidence without rewriting quotes or automatically invalidating connections.
 
@@ -83,7 +83,7 @@ The two earlier cases use separately sourced documents with three queries each, 
 - **Why this mode:** a local single-user application needs durable evidence and review history without a separate database service. WAL and Parquet checkpoints survive process restarts.
 - **Graph:** items, source versions, evidence, changes and reviews. `downstream -[:DEPENDS_ON]-> upstream`; parameterized Cypher traverses confirmed dependencies. Paths and original evidence are snapshotted atomically before a change.
 - **Data location:** `%LOCALAPPDATA%/Ripple/demo-v1` by default on Windows, outside this repository and OneDrive. `RIPPLE_DB_PATH` overrides it. Only one backend process may open a database. The first start creates synthetic seed data; subsequent starts preserve it.
-- **Submission status:** the repository is public with the required `relate` topic and both `relate-neo4j-hackathon` and `relate-hackathon`. The current candidate branch, draft PR and matching source/native-store ZIP plus 110-second video are [published](docs/PUBLICATION_2026-11-26.md), with successful candidate CI and anonymous download/hash checks. Submission-compatible video playback and the Devpost entry remain pending. The active local database is excluded from Git. See the [submission readiness record](docs/HACKATHON_SUBMISSION.md).
+- **Submission status:** the repository is public with the required `relate` topic and both `relate-neo4j-hackathon` and `relate-hackathon`. The reviewed implementation is merged into `main`; matching source/native-store ZIP and 110-second video remain on the fixed prerelease tag. Candidate and merge-commit CI passed, as did anonymous download/hash checks. Submission-compatible video playback and the Devpost entry remain pending. The active local database is excluded from Git. See the [submission readiness record](docs/HACKATHON_SUBMISSION.md).
 
 This release includes the M0/M1 sample workflow, manual M2 document ingestion, confirmed relationship amendments and searchable item history. AI extraction is not implemented. See [the audit](docs/HACKATHON_AUDIT.md), [verification evidence](docs/QA.md) and [AI/tool-use disclosure](docs/AI_DISCLOSURE.md).
 
