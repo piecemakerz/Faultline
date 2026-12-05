@@ -1,6 +1,6 @@
 # Ripple — Devpost Submission Kit
 
-Updated: **2026-12-04 KST** (Deadline: **2026-12-12 11:00 KST / December 11, 18:00 PST**).
+Updated: **2026-12-05 KST** (Deadline: **2026-12-12 11:00 KST / December 11, 18:00 PST** — **Submitted on Devpost**).
 Copy-ready text for the [Relate by Neo4j Hackathon](https://relate.devpost.com/) submission form, paired with the judge quick-start and final pre-submission checklist.
 
 ---
@@ -19,11 +19,14 @@ Copy-ready text for the [Relate by Neo4j Hackathon](https://relate.devpost.com/)
 
 `relate`, `neo4j`, `cypher`, `mcp`, `typescript`, `react`, `vite`, `nodejs`, `express`, `react-flow`
 
-### GitHub Repository URL & Live Preview
+### GitHub Repository URL, Demo Video & Live Links
 
+- **Devpost Submission:** `https://devpost.com/software/ripple-hdcfi9` (Submitted to _Relate by Neo4j Hackathon_)
+- **Demo Video (YouTube, 1:51, 1080p, narrated + English subtitles):** `https://youtu.be/CcgasE5jW00`
 - **Repository:** `https://github.com/piecemakerz/Ripple` (Public, tagged with `relate`, `relate-neo4j-hackathon`, `relate-hackathon`, MIT License)
 - **Live Zero-Install Static Preview (GitHub Pages):** `https://piecemakerz.github.io/Ripple/`
 - **Verified Hackathon Release (`v0.2.0-hackathon`):** `https://github.com/piecemakerz/Ripple/releases/tag/v0.2.0-hackathon` (pinned to 3-OS CI commit `c4f82259b1cea8bcf8712a63ffec9e7d2af3dac7` with portable `.rl` files + judge bundle ZIP + SHA-256 checksums)
+- **Relate Mode & Persistent Store in Repo (Devpost Additional Info):** `Directory` (live WAL + Parquet checkpoints outside Git) + bundled frozen read-only single-file store at `examples/ripple-review-contract.rl`
 
 ---
 
@@ -83,7 +86,7 @@ Ripple is a local change-impact workbench and **Model Context Protocol (MCP)** c
 
 ### AI & Third-Party Disclosures
 
-- AI coding assistants (Codex and Antigravity) assisted design, implementation, tests, documentation, and case curation under participant direction. Ripple itself makes **no runtime AI API calls** and needs no API keys.
+- AI coding assistants (Codex and Antigravity) assisted design, implementation, tests, documentation, and case curation under participant direction. Demo video narration was generated with Gemini 3.8 Flash TTS. Ripple itself makes **no runtime AI API calls** and needs no API keys.
 - Source excerpts in the Ripple API case are MIT-licensed code from this repository. Supporting SemVer 2.0.0 excerpts are by Tom Preston-Werner and the SemVer Team under CC BY 3.0 with hypothetical release labels added by Ripple. Full notices are in `THIRD_PARTY.md` and `docs/AI_DISCLOSURE.md`.
 - Independent external user effectiveness and time savings have not been measured.
 
@@ -125,10 +128,10 @@ npm run dev
 
 ## Pre-Submission External Checklist (Participant Actions Required)
 
-| #   | Action                                                                                                                                                                                   | Status                        | Notes                                                                                                                                                           |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Push latest commits to `origin/main` and verify green **3-OS GitHub Actions** (`ubuntu-latest`, `macos-latest`, `windows-latest`)                                                        | **Done (2026-12-05)**         | Commit `c4f8225` passed [Run #47466169139](https://github.com/piecemakerz/Ripple/actions/runs/47466169139) on all 3 OSes                                        |
-| 2   | Deploy zero-install **GitHub Pages** preview & set repository `homepage`                                                                                                                 | **Done (2026-12-05)**         | Live at https://piecemakerz.github.io/Ripple/ ([Run #47466303471](https://github.com/piecemakerz/Ripple/actions/runs/47466303471)); browser verified (0 errors) |
-| 3   | Publish final **GitHub Release** (`v0.2.0-hackathon`) attaching `.rl` stores + judge bundle ZIP + `SHA256SUMS.txt`                                                                       | **Done (2026-12-05)**         | [v0.2.0-hackathon](https://github.com/piecemakerz/Ripple/releases/tag/v0.2.0-hackathon) — all 4 attachments passed anonymous HTTP 200 + SHA-256 check           |
-| 4   | Record & upload a **90–110s narrated demo video** to **YouTube or Vimeo** (public/unlisted, playable without login)                                                                      | Pending user recording/upload | Follow `docs/DEMO_SCRIPT.md` — live continuous screen capture + voiceover                                                                                       |
-| 5   | Verify eligibility, set thumbnail (3:2 image, e.g., clean screenshot of the Impact Map / Graph Insights), paste Devpost copy above, and click **Submit** before **2026-12-12 11:00 KST** | Pending user submission       | Record actual submission receipt & final commit SHA in `docs/learning/RETROSPECTIVE.md`                                                                         |
+| #   | Action                                                                                                                                   | Status                | Notes                                                                                                                                                                                                                               |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Push latest commits to `origin/main` and verify green **3-OS GitHub Actions** (`ubuntu-latest`, `macos-latest`, `windows-latest`)        | **Done (2026-12-05)** | Commit `c4f8225` passed [Run #47466169139](https://github.com/piecemakerz/Ripple/actions/runs/47466169139) on all 3 OSes                                                                                                            |
+| 2   | Deploy zero-install **GitHub Pages** preview & set repository `homepage`                                                                 | **Done (2026-12-05)** | Live at https://piecemakerz.github.io/Ripple/ ([Run #47466303471](https://github.com/piecemakerz/Ripple/actions/runs/47466303471)); browser verified (0 errors)                                                                     |
+| 3   | Publish final **GitHub Release** (`v0.2.0-hackathon`) attaching `.rl` stores + judge bundle ZIP + `SHA256SUMS.txt`                       | **Done (2026-12-05)** | [v0.2.0-hackathon](https://github.com/piecemakerz/Ripple/releases/tag/v0.2.0-hackathon) — all 4 attachments passed anonymous HTTP 200 + SHA-256 check                                                                               |
+| 4   | Record & upload a **90–110s narrated demo video** to **YouTube or Vimeo** (public/unlisted, playable without login)                      | **Done (2026-12-05)** | Uploaded 1:51 (`111.16s`) 1080p narrated video to https://youtu.be/CcgasE5jW00 (MP4 SHA-256 `8cb103c5...`, FFmpeg decode 0 errors, YouTube oEmbed HTTP 200 & live playback verified)                                                |
+| 5   | Verify eligibility, set 3:2 thumbnail, paste Devpost copy + AI/license disclosures, and click **Submit** before **2026-12-12 11:00 KST** | **Done (2026-12-05)** | Submitted at https://devpost.com/software/ripple-hdcfi9 (`Directory` mode + `examples/ripple-review-contract.rl`); live browser audit verified clean gallery, links, tags & disclosures; frozen in `docs/learning/RETROSPECTIVE.md` |

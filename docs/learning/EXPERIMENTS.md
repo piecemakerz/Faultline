@@ -1,5 +1,23 @@
 # 가설과 검증 기록
 
+## X26 Track B 데모 영상·YouTube 공개 재생·Devpost 제출 페이지 감사 — 2026-12-05
+
+- **연결:** D26 · Track B 외부 제출 완료 검증.
+- **검증 대상 및 성공 기준:**
+  1. **렌더링 무결성:** 7.6초 인트로 훅 + 6장면 라이브 1080p MP4가 공식 1–2분 규격 이내이고 FFmpeg 전체 디코딩 오류 0건, 오프닝·전환 프레임에서 자막 겹침·여백·잘림이 없을 것.
+  2. **YouTube 공개 접근:** 업로드된 `https://youtu.be/CcgasE5jW00`이 비로그인 oEmbed HTTP 200과 실제 브라우저 공개 재생을 통과할 것.
+  3. **Devpost 제출 페이지 감사:** `https://devpost.com/software/ripple-hdcfi9`에서 `Submitted to: Relate by Neo4j Hackathon`, 3:2 커버·갤러리 3슬라이드, 마크다운 깨짐 0건, Built With 10개 태그, Try it out 3개 링크 HTTP 200, 그리고 AI/TTS/SemVer CC BY 3.0 고지가 빠짐없이 표시될 것.
+  4. **저장소 문서 정합:** `README.md`의 `## How it uses Relate`가 Devpost `Additional info`(`Directory` + `examples/ripple-review-contract.rl`)와 일치하고, `npm run format:check` 및 로컬 링크가 깨지지 않을 것.
+- **한계 구분:** 공개 제출·재생·고지 확인은 제출 접근성 증거이며, 심사 점수·수상 여부·독립 인간 사용자의 제품 이해도/시간 절감과는 별개다.
+- **상태:** 완료 (2026-12-05).
+
+### X26 관측 결과 — 2026-12-05
+
+- **영상·썸네일 검증:** `ripple-demo-v0.2.0-narrated-1080p.mp4`(1:51 / `111.160s`, `17,341,322 B`, SHA-256 `8cb103c55a8680d7dbc077da9ef80324e7013c9d2687e1b620f6c00f68434c5a`) FFmpeg 전체 디코딩 오류 0건 및 `intro_2_5s.png`·`intro_6_0s.png`·`intro_8_2s.png`·`scene1_map.png` 시각 확인 통과. 16:9 YouTube(`1920×1080`, `1,082,219 B`) 및 3:2 Devpost(`1500×1000`, `812,618 B`) 대표 썸네일도 시각 확인(초기 SVG 둥근 상단 클립·화살표 크기·3:2 배지 줄바꿈 4건 수정 후 재확인) 통과.
+- **YouTube 공개 검증:** `https://youtu.be/CcgasE5jW00` 무인증 oEmbed HTTP 200(`Ripple — Local Change-Impact Workbench & MCP Server (Relate by Neo4j Hackathon)`) 및 브라우저 직접 열람 공개 재생 통과.
+- **Devpost 1차·2차 브라우저 감사:** 1차 감사에서 `Submitted to: Relate by Neo4j Hackathon`, 3:2 대표 썸네일, 3슬라이드 갤러리, 7개 마크다운 섹션, Built With 10개, Try it out 3개 링크(전부 HTTP 200)를 확인했으나 **`AI & Third-Party Disclosures` 섹션 누락**을 발견했다. 참가자 수정 후 2차 감사에서 `<h2>AI & Third-Party Disclosures</h2>` 및 Codex/Antigravity, `Gemini 3.8 Flash TTS`, MIT/SemVer 2.0.0 CC BY 3.0, 외부 사용자 미측정 고지가 깨짐 없이 렌더링됨을 확인했다.
+- **남은 항목:** 공식 결과 발표 후 `RETROSPECTIVE.md` 2–6절 작성 및 별도 독립 인간 사용자 관찰(X05–X09).
+
 ## X25 Track A 공개 배포·3-OS CI·Pages·v0.2.0-hackathon 릴리스 검증 계획 — 2026-12-05
 
 - **연결:** D25 · [HANDOFF_2026-12-04.md](../HANDOFF_2026-12-04.md) Track A (사용자 명시 승인).

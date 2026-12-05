@@ -1,5 +1,14 @@
 # Ripple execution plan
 
+## Track B demo video, Devpost submission & documentation freeze (D26) — 2026-12-05
+
+1. [complete] Produced 1:51 (`111.16s`) 1080p narrated English demo video (7.6s Ripple intro hook + 6 live Playwright captures + participant-generated `Gemini 3.8 Flash TTS` voiceover + burned-in English subtitles; FFmpeg full decode 0 errors) and branded 16:9 YouTube + 3:2 Devpost cover thumbnails.
+2. [complete] Uploaded video publicly to https://youtu.be/CcgasE5jW00 (anonymous oEmbed HTTP 200 + live playback verified).
+3. [complete] Submitted Ripple to _Relate by Neo4j Hackathon_ on Devpost at https://devpost.com/software/ripple-hdcfi9 (`Directory` mode, `examples/ripple-review-contract.rl`); live browser audit caught missing `AI & Third-Party Disclosures`, participant added it, and second browser audit verified clean rendering across all sections, tags, links, and media.
+4. [complete] Aligned `README.md` (`## How it uses Relate` + YouTube/Devpost links), updated `docs/AI_DISCLOSURE.md`, `docs/HACKATHON_SUBMISSION.md`, `docs/STATUS.md`, recorded D26/X26, and froze pre-result submission facts in `docs/learning/RETROSPECTIVE.md` without moving `v0.2.0-hackathon` (`c4f8225`).
+
+Next: await official hackathon judging results (after **2026-12-12 11:00 KST** / voting window), then complete Sections 2–6 of `docs/learning/RETROSPECTIVE.md` with observed outcomes and external feedback; independent user observations (X05–X09) remain separate post-submission work.
+
 ## Track A public delivery & release (D25) — 2026-12-05
 
 1. [complete] Committed and pushed Track C + D23 to `origin/main` (`c4f82259b1cea8bcf8712a63ffec9e7d2af3dac7`).

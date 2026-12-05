@@ -1,5 +1,17 @@
 # Ripple 의사결정 기록
 
+## D26 Track B 데모 영상·대표 썸네일·Devpost 제출 및 README 정합 — 2026-12-05
+
+- **사용자 결정:** 참가자가 Google AI Studio(`Gemini 3.8 Flash TTS`, `Fola`, Temperature `0.7`)로 6개 장면의 영문 내레이션을 직접 생성해 제공하고, 오프닝에 Ripple 소개 훅(7.6초)을 추가해 1080p 영상을 재렌더링한 뒤 YouTube 공개 업로드(`https://youtu.be/CcgasE5jW00`) 및 Devpost 최종 제출(`https://devpost.com/software/ripple-hdcfi9`)을 완료했다. 이어서 Devpost 점검에서 누락이 확인된 `AI & Third-Party Disclosures` 섹션을 반영하고, 저장소 README 정합 및 회고 동결을 승인했다.
+- **근거:** 해커톤 공식 규정(`relate.devpost.com`)은 1–2분 데모 영상, 공개 GitHub 저장소(`relate` 토픽), Relate 저장 모드와 저장소 내 영속 스토어 경로, 그리고 README의 `How it uses Relate` 설명 일치를 요구한다. 기존 전체 UI 스크린샷 썸네일은 축소 시 가독성이 낮아 Ripple 브랜드·2-hop 파동 구조를 강조한 16:9/3:2 대표 썸네일을 별도 제작했다.
+- **비교한 대안:** (1) 오프닝 없이 바로 메뉴 이동 화면으로 시작하는 초안은 첫 7초 내레이션(키워드 검색의 한계)과 화면이 어긋나 재편집으로 기각했다. (2) Devpost `Which Relate mode`에서 `Single file`을 고르는 대안은 기본 실행(`npm run dev`)이 WAL+Parquet 디렉터리 스토어인 사실과 어긋나므로, 기본 런타임 기준 `Directory`를 선택하고 저장소 영속 스토어 경로로 `examples/ripple-review-contract.rl`을 명시하는 정직한 조합을 택했다.
+- **기대 결과·비용·경계:** 공식 1–2분 규격(`1:51`) 안에서 문제 제기·라이브 2-hop 추적·UTF-16 원문·Cypher/What-If·리뷰/브리프·MCP/`.rl`·정량 대조를 모두 전달하고, Devpost·YouTube·GitHub README·릴리스(`v0.2.0-hackathon`) 간 사실 불일치를 제거한다. 코드·`v0.2.0-hackathon` 태그(`c4f8225`)는 이동시키지 않는다. 독립 인간 사용자 효용과 수상 결과는 여전히 미확인이다.
+- **재검토 조건:** 마감(`2026-12-12 11:00 KST`) 전 링크 오류·재생 불가·규정 변경이 발견되면 즉시 Devpost를 수정한다. 결과 발표 후에는 `RETROSPECTIVE.md`에 실제 결과와 피드백을 분리 기록한다.
+
+### D26 실행 후 관측 — 2026-12-05
+
+1:51(`111.160s`, `17,341,322 bytes`, SHA-256 `8cb103c55a8680d7dbc077da9ef80324e7013c9d2687e1b620f6c00f68434c5a`) 1080p MP4 전체 디코딩(오류 0건) 및 오프닝·전환 프레임 시각 확인을 마친 뒤 `https://youtu.be/CcgasE5jW00`에 공개 업로드하고 무인증 oEmbed HTTP 200과 브라우저 재생을 검증했다. `https://devpost.com/software/ripple-hdcfi9` 1차 브라우저 감사에서 갤러리·썸네일·마크다운·태그 10개·링크 3개(HTTP 200)가 정상임을 확인하는 동시에 `AI & Third-Party Disclosures` 섹션 누락을 포착했고, 사용자 추가 후 2차 감사에서 `<h2>AI & Third-Party Disclosures</h2>` 및 Codex/Antigravity/Gemini 3.8 Flash TTS/MIT/SemVer CC BY 3.0 고지 정상 렌더링을 확인했다. `README.md`(`## How it uses Relate` 및 영상/Devpost 링크), `docs/AI_DISCLOSURE.md`, `docs/HACKATHON_SUBMISSION.md`, `docs/STATUS.md`, `docs/PLAN.md`, `docs/learning/RETROSPECTIVE.md`를 정합·동결했다.
+
 ## D25 Track A 공개 반영: main 푸시·3-OS CI·GitHub Pages·v0.2.0-hackathon 릴리스 — 2026-12-05
 
 - **사용자 결정:** 2026-12-05 Track C(C-1~C-4) 로컬 검증 완료 후 [HANDOFF_2026-12-04.md](../HANDOFF_2026-12-04.md) Track A의 공개 실행(`git commit`/`git push`, 3-OS GitHub Actions 확인, GitHub Pages 배포 및 저장소 `homepage` 연결, `.rl` + 심사용 번들 ZIP 생성 및 `v0.2.0-hackathon` 공개 릴리스)을 명시적으로 승인했다.

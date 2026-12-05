@@ -4,9 +4,11 @@
 
 [![Verify Ripple](https://github.com/piecemakerz/Ripple/actions/workflows/verify.yml/badge.svg)](https://github.com/piecemakerz/Ripple/actions/workflows/verify.yml)
 [![Live Preview](https://img.shields.io/badge/Live_Preview-GitHub_Pages-235c61)](https://piecemakerz.github.io/Ripple/)
+[![Demo Video](<https://img.shields.io/badge/Demo_Video-YouTube_(1%3A51)-c4302b>)](https://youtu.be/CcgasE5jW00)
+[![Devpost](https://img.shields.io/badge/Submitted-Devpost-003E54)](https://devpost.com/software/ripple-hdcfi9)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-> **Try immediately (zero install):** Open the **[Live Read-Only Static Preview](https://piecemakerz.github.io/Ripple/)** (generated directly from native Relate 1.0.1 covering all 4 cases) or download portable `.rl` stores and the judge bundle from **[Release `v0.2.0-hackathon`](https://github.com/piecemakerz/Ripple/releases/tag/v0.2.0-hackathon)**.
+> **Try immediately (zero install):** Watch the **[1:51 Narrated Demo Video](https://youtu.be/CcgasE5jW00)**, open the **[Live Read-Only Static Preview](https://piecemakerz.github.io/Ripple/)** (generated directly from native Relate 1.0.1 covering all 4 cases), view the **[Devpost Submission](https://devpost.com/software/ripple-hdcfi9)**, or download portable `.rl` stores and the judge bundle from **[Release `v0.2.0-hackathon`](https://github.com/piecemakerz/Ripple/releases/tag/v0.2.0-hackathon)**.
 
 Ripple is a **local change-impact workbench and Relate MCP context server** for developers, technical leads, and AI coding agents. Built for the [Relate by Neo4j Hackathon](https://relate.devpost.com/) (_Context, Connected_).
 
@@ -16,9 +18,11 @@ When a requirement, specification, or API contract changes, text search finds th
 
 ---
 
-## Why Relate + Connected Context
+## How it uses Relate
 
-Ripple uses **native embedded Relate (`@relate/relate@1.0.1`)** as the single source of truth—never a mock JSON graph:
+Ripple uses **native embedded Relate (`@relate/relate@1.0.1`)** as its single source of truth—never a mock JSON graph:
+
+- **Storage mode (`Directory` default + bundled `.rl` sample):** Ripple runs its live local workbench on a **persistent Relate directory store** (WAL + Parquet checkpoints stored outside Git at `%LOCALAPPDATA%\Ripple\demo-v1` on Windows or `~/.local/share/Ripple/demo-v1` on macOS/Linux) so single-writer transactions, atomic pre-change snapshots, and immutable `ReviewEvent` audit logs survive process restarts reliably. For zero-install judge inspection and read-only MCP agent sharing, the repository also commits the frozen lead case as a portable single-file `.rl` database at [`examples/ripple-review-contract.rl`](examples/README.md) (and supports exporting any workspace via `npm run export:rl`).
 
 - **Multi-hop openCypher traversal (downstream, upstream & read-only What-If):** Parameterized `MATCH p=(i:Item)-[:DEPENDS_ON*1..8]->(a:Item {id:$id})` follows only human-confirmed dependencies, terminates cycles, deduplicates targets across converging paths, excludes unrelated items with shared owners/keywords, flags paths citing older source versions (`Older source` weakest-link badges), optionally previews unconfirmed `proposed` candidates in read-only **What-If** mode (`?includeProposed=true` — always excluded from Apply), and surfaces live engine telemetry (`elapsedMs`, `parseMs`, `planMs`, `executeMs`, nodes/links traversed) right in the UI.
 - **Atomic pre-change snapshots & conflict-safe review ledger:** Applying a change snapshots the pre-change paths and immutable source versions in one explicit Relate transaction alongside per-item `Review` records. Review writes enforce `expectedRevision` and UUID `requestId` idempotency—rejecting stale tabs with a side-by-side comparison while preserving immutable `ReviewEvent` history.
@@ -194,7 +198,7 @@ Reproducible comparison across all 3 curated cases plus the built-in synthetic i
 - **No runtime LLM calls:** The app requires no model API key. The built-in document draft scanner is **deterministic rule-based extraction** that creates reviewable drafts with verified UTF-16 quotes; all imported links remain `proposed` until a human confirms them.
 - **Scale & deployment:** Designed for local single-user / small-team loopback workflows (bounded traversal up to 8 hops / 500 paths, with explicit warnings blocking incomplete applies; workspace caps of 50 sources, 100 items, 200 dependency records).
 - **Curated cases & validation:** The Ripple API case uses 6 frozen MIT excerpts from this repository; the SemVer 2.0.0 case uses attributed CC BY 3.0 excerpts by Tom Preston-Werner and the SemVer Team ([THIRD_PARTY.md](THIRD_PARTY.md)). Graphs were curated with AI assistance; independent external user studies and time-saving measurements have not yet been conducted.
-- **AI & tool-use disclosure:** AI coding assistants (Codex and Antigravity) assisted architecture, implementation, tests, and documentation under the participant's direction. See [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md), [docs/HACKATHON_SUBMISSION.md](docs/HACKATHON_SUBMISSION.md), and [docs/learning/README.md](docs/learning/README.md).
+- **AI & tool-use disclosure:** AI coding assistants (Codex and Antigravity) assisted architecture, implementation, tests, and documentation under the participant's direction. Demo video narration ([YouTube](https://youtu.be/CcgasE5jW00)) was generated with Gemini 3.8 Flash TTS; Ripple itself makes no runtime AI API calls. See [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md), [docs/HACKATHON_SUBMISSION.md](docs/HACKATHON_SUBMISSION.md), and [docs/learning/README.md](docs/learning/README.md).
 
 ---
 
@@ -202,7 +206,7 @@ Reproducible comparison across all 3 curated cases plus the built-in synthetic i
 
 Ripple은 요구사항·전제·API 계약이 바뀌었을 때 **Relate 임베디드 그래프 데이터베이스(`@relate/relate@1.0.1`)**로 확정된 다단계 의존 경로와 원문 인용(UTF-16 오프셋)을 추적하고, **유지(Keep) / 수정(Revise) / 보류(Defer)** 검토 판단과 이력을 기록하며, 같은 그래프를 **로컬 MCP 서버(`npm run mcp`)**로 AI 코딩 에이전트(Claude Code, Cursor, Codex, Antigravity)에 제공하는 로컬 워크벤치입니다.
 
-- **빠른 실행:** `npm ci` 후 `npm run dev`를 실행하고 **http://127.0.0.1:4317**을 여세요. 상단 **Language → 한국어**로 한국어 UI를 사용할 수 있습니다.
+- **빠른 실행 및 공개 링크:** [1:51 데모 영상](https://youtu.be/CcgasE5jW00) · [무설치 라이브 프리뷰](https://piecemakerz.github.io/Ripple/) · [Devpost 제출 페이지](https://devpost.com/software/ripple-hdcfi9) · 로컬 실행은 `npm ci` 후 `npm run dev`로 **http://127.0.0.1:4317**을 여세요. 상단 **Language → 한국어**로 한국어 UI를 사용할 수 있습니다.
 - **그래프 인사이트 및 사례 전환:** 상단 **그래프 인사이트(Graph insights)**에서 Relate 기반 폭발 반경(Load-bearing items) 순위, 구버전 원문 연결 레이더, 큐레이션 사례(Ripple API 변경 · SemVer 2.0.0) 원클릭 불러오기, MCP 에이전트 설정과 단일 파일 `.rl` 내보내기 명령을 바로 사용할 수 있습니다.
 - **빠른 내 문서 입력:** **문서 및 관계(Documents & relationships)**에서 문서를 저장한 뒤 원문을 드래그해 **1클릭으로 정확한 근거 인용**을 캡처하거나, **빠른 초안 스캔(AI 키 불필요)**으로 항목·제안 연결 초안을 추출해 검토·확정할 수 있습니다.
 - **개발 및 학습 기록:** [신규 세션 인수인계 및 최종 점검](docs/HANDOFF_2026-12-04.md) · [현재 상태](docs/STATUS.md) · [실행 계획](docs/PLAN.md) · [설계 결정](docs/ARCHITECTURE.md) · [해커톤 제출 키트](docs/HACKATHON_SUBMISSION.md) · [판단과 학습 기록](docs/learning/README.md) · [AI 사용 공개](docs/AI_DISCLOSURE.md).
