@@ -1,5 +1,24 @@
 # Ripple execution plan
 
+## Track C differentiation upgrades (D24) — 2026-12-05
+
+1. [complete] **C-1:** Extended `scripts/evaluation/score.ts` & `run.ts` with target-title keyword search and same-owner baselines across all 4 cases (`inventory-sample`, `async-owner`, `semver-deprecation`, `ripple-review-contract`), added regression tests, and documented observed results + scope limits in `README.md` and `docs/HACKATHON_SUBMISSION.md`.
+2. [complete] **C-2:** Bundled verified frozen read-only `examples/ripple-review-contract.rl` (135,168 bytes) + `examples/README.md`, allowlisted only this static sample in `.gitignore`, marked `*.rl binary` in `.gitattributes`, added `examples` to `reproduce.ts` & `judge-bundle.ts`, and automated read-only SHA-256 invariance tests.
+3. [complete] **C-3:** Added read-only `WHAT_IF_IMPACT_QUERY` (`?includeProposed=true`) while preserving strictly confirmed-only default `impact`/`applyChange`, plus `Older source` weakest-link badges and dashed What-If node/edge/trail previews with complete EN/KO translations.
+4. [complete] **C-4:** Added separate zero-dependency static preview build (`npm run build:pages` → `dist-pages/`) generated from real native Relate 1.0.1 for all 4 cases, read-only banner + 4-case quick switcher, and `.github/workflows/pages.yml`.
+5. [complete] Passed `npm run verify` (105/105), `doctor`, `evaluate`, `mcp:smoke`, `build:pages`, and real desktop/390px browser checks on both live (port 4373) and `/Ripple/` static preview (port 4374) servers (catching and fixing 390px Korean signal-node title clipping).
+
+Next (awaiting user approval for external actions): **Track A** (commit & push → verify 3-OS GitHub Actions + GitHub Pages deploy & `homepage` → publish `v0.2.0-hackathon` release with `.rl` + judge bundle) → **Track B** (95s narrated demo video → Devpost submission → freeze `docs/learning/RETROSPECTIVE.md`) before **2026-12-12 11:00 KST**.
+
+## Award-readiness upgrades — 2026-12-04
+
+1. [complete] Recorded D23/X23 before edits. Added real Relate engine telemetry (`GET /api/items/:id/trace`), reverse upstream dependency traversal (`GET /api/items/:id/upstream`), workspace blast-radius & stale-source radar (`GET /api/insights`), idempotent in-app curated case loading (`POST /api/cases/:caseName/load`), and portable single-file `.rl` export + separate-process read-only verification (`npm run export:rl`).
+2. [complete] Built zero-dependency local Relate MCP server over stdio JSON-RPC 2.0 (`server/mcp.ts`, 7 tools) supporting read-only `.rl`/directory mode and live loopback HTTP API mode (where `ripple_propose_candidate` creates unconfirmed `proposed` candidates only), plus `npm run mcp:smoke`.
+3. [complete] Reduced manual onboarding friction with direct DOM highlight-to-quote UTF-16 capture, deterministic rule-based Markdown/ADR draft scanner (`shared/markdown-scanner.ts`), live Relate Cypher/upstream inspector (`src/RelateInspector.tsx`), and the `Graph insights` view (`src/GraphInsights.tsx`) with complete EN/KO translations.
+4. [complete] Passed full verification (`npm run verify` 100/100 after re-audit fixes, `doctor`, `evaluate`, `mcp:smoke`), inspected desktop/390px rendered screens in real Chrome against an isolated single-owner `.rl` store (catching and fixing scanner checkbox alignment), completed critical re-audit (capacity preflight, live-vs-snapshot notice, partial MCP header framing, MCP `cwd`), and wrote the new-session handoff guide ([HANDOFF_2026-12-04.md](HANDOFF_2026-12-04.md)).
+
+Next session starts from [HANDOFF_2026-12-04.md](HANDOFF_2026-12-04.md): **Track C (user-approved D24: C-1 baseline comparison → C-2 frozen read-only `.rl` sample → C-3 path staleness badge & What-If proposed toggle → C-4 GitHub Pages zero-install read-only preview)** → **Track A (push → 3-OS CI → Pages → `.rl` + judge release)** → **Track B (narrated YouTube/Vimeo video → Devpost submit → freeze `RETROSPECTIVE.md`)** before **2026-12-12 11:00 KST**.
+
 ## Merge the approved candidate — 2026-12-04
 
 1. [complete] Merge the reviewed candidate PR #1 into `main` with the expected PR head SHA.

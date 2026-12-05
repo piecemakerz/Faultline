@@ -258,7 +258,16 @@ export function Relationships({
                     ))}
                   </select>
                 </label>
-                {source && <SampleSource key={source.id} source={source} />}
+                {source && (
+                  <SampleSource
+                    key={source.id}
+                    source={source}
+                    onSelectQuote={(picked) => {
+                      setQuote(picked.quote);
+                      setOccurrence(picked.start);
+                    }}
+                  />
+                )}
                 <label>
                   {t('Replacement evidence quote')}
                   <textarea

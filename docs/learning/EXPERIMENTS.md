@@ -1,5 +1,52 @@
 # 가설과 검증 기록
 
+## X25 Track A 공개 배포·3-OS CI·Pages·v0.2.0-hackathon 릴리스 검증 계획 — 2026-12-05
+
+- **연결:** D25 · [HANDOFF_2026-12-04.md](../HANDOFF_2026-12-04.md) Track A (사용자 명시 승인).
+- **검증 대상 및 성공 기준:**
+  1. **커밋·푸시 무결성:** 불필요 파일/비밀/활성 DB/빌드 산출물 없이 `main`에 커밋·푸시되고 `git diff --check`와 `npm run format:check`가 통과할 것.
+  2. **3-OS GitHub Actions (`Verify Ripple`):** `ubuntu-latest`, `macos-latest`, `windows-latest` 3개 OS 모두에서 `npm ci`, `npm run verify`, `npm run doctor`, `npm run evaluate`, `npm run mcp:smoke`가 초록색 통과할 것.
+  3. **GitHub Pages & 저장소 `homepage`:** `.github/workflows/pages.yml`이 성공하고 `https://piecemakerz.github.io/Ripple/`이 저장소 `homepage`로 설정되며, 실제 비로그인 브라우저에서 HTTP 200·콘솔 오류 0건·사례 전환·What-If·UTF-16 원문 하이라이트가 정상 동작할 것.
+  4. **`v0.2.0-hackathon` 릴리스 & 비인증 다운로드:** 3-OS 통과 커밋 기준으로 저장소 외부에 생성한 `.rl` 파일들 + 심사용 번들 ZIP(`judge:prepare:ripple` + `judge:inspect` 통과) + SHA-256 체크섬을 첨부하고, 로그아웃/무인증 HTTP 200 다운로드와 SHA-256 일치를 확인할 것.
+- **한계 구분:** 공개 배포·CI·무인증 다운로드 통과는 재현성 증거이며, YouTube 영상 업로드, Devpost 최종 접수, 독립 인간 사용자 효용이나 수상 결과를 대체하지 않는다.
+- **상태:** 실행 중 (관측 결과는 완료 후 하단에 추가).
+
+## X24 Track C 확정 4건 사전 검증 계획 — 2026-12-04
+
+- **연결:** D24 · [HANDOFF_2026-12-04.md](../HANDOFF_2026-12-04.md) Track C. 구현 전 사전 검증 계획이며 신규 세션에서 실행 후 결과를 하단에 추가한다.
+- **검증 대상 및 성공 기준:**
+  1. **C-1 (기준선 대조):** `npm run evaluate`가 3개 큐레이션 사례(+ 기본 재고 사례)에서 키워드·동일 담당자 기준선과 Relate 확정 경로의 정밀도·재현율·미탐·오탐을 재현 가능하게 출력하고 회귀 테스트가 통과할 것. 큐레이션 사례 범위와 독립 사용자 성과를 혼동하지 않을 것.
+  2. **C-2 (정적 `.rl` 동봉):** `examples/ripple-review-contract.rl`이 별도 프로세스 `{ readOnly: true }`로 열려 4개 영향 대상·`BUNDLE>WORKER>API`·`defer` 판단을 복원하고 읽기 후 SHA-256이 불변일 것. `reproduce`/`judge:prepare` 복사 목록과 일치할 것.
+  3. **C-3 (경로 구버전 원문 배지 & What-If 토글):** 기본 `impact(id)`와 `applyChange`는 `proposed` 간선을 절대 포함하지 않으며, What-If 미리보기 모드에서만 미확정 후보 경로가 점선/경고로 표시되고 순환이 종료될 것. 구버전 원문(v1→v2) 인용 간선 배지가 표시되고 EN/KO 카탈로그 및 390px 레이아웃을 통과할 것.
+  4. **C-4 (GitHub Pages 무설치 읽기 전용 프리뷰):** 기존 `npm run verify`·`doctor`·`mcp:smoke` 회귀 없이 정적 프리뷰가 로컬 및 GitHub Pages에서 비로그인 접속·사례 전환·원문 UTF-16 하이라이트·Relate Cypher 표시·390px 리플로를 통과할 것.
+- **상태:** 로컬 구현·자동 검증·로컬 브라우저 검증 완료 (원격 GitHub Pages 배포 및 비로그인 접속 확인은 Track A 푸시 후 진행).
+
+### X24 관측 결과 — 2026-12-05
+
+- **C-1 관측:** `npm run evaluate`에 4개 사례(`inventory-sample`, `async-owner`, `semver-deprecation`, `ripple-review-contract`) 기준선 대조와 Markdown 표를 추가했고 회귀 테스트(`tests/evaluation.test.ts`)가 통과했다. 실측 마이크로 평균: Relate 확정 경로 **P 1.00 / R 1.00 (0 FN, 0 FP, 4/4 정확)** vs 키워드 검색 **P 0.63 / R 0.59 (7 FN: `BUNDLE`·`RECOVERY`·`PATCH_RESET`·`CORE_RESET` 등, 6 FP: `T3`·`LANGUAGE`·`METADATA` 등)** vs 동일 담당자 **P 0.67 / R 0.82 (3 FN, 7 FP)**. 합성/큐레이션 사례 범위임을 문서에 명시했다.
+- **C-2 관측:** `examples/ripple-review-contract.rl`(135,168 bytes, SHA-256 `b08cfd9d892e388b4878025adabe29dde6a2f11849b712debdcd115ed33ffe9f`)과 `examples/README.md`를 추가했고, `tests/insights.test.ts`에서 `Database.open(..., { readOnly: true })`로 4개 영향 대상·`BUNDLE>WORKER>API`·`LANGUAGE` 제외·`defer` 판단·쓰기 거부·읽기 전후 SHA-256 불변을 확인했다. `reproduce.ts`와 `judge-bundle.ts`에도 `examples`를 포함했다.
+- **C-3 관측:** `tests/insights.test.ts`에서 기본 `impact(id)` 및 `applyChange`의 확정 간선 전용 불변, What-If 토글(`?includeProposed=true`)의 SemVer `PROPOSED` 도달·순환 종료·`REJECTED`/`METADATA` 제외, 라이브 및 저장 스냅샷의 구버전 원문(v1→v2) 감지를 검증했다. `tests/i18n.test.ts` EN/KO 100% 일치를 통과했다.
+- **C-4 및 실제 브라우저 관측:** `npm run build:pages`로 `dist-pages/`(705 KB `static-demo.json`, 로컬 경로 0건, 상대 폰트/파비콘 경로)를 생성하고 `tests/static-preview.test.ts`를 통과했다. 전체 게이트 `npm run verify` **105/105**, `doctor`, `evaluate`, `mcp:smoke` 통과. 실제 브라우저 검증(라이브 4373 + `/Ripple/` 정적 4374, 콘솔 오류 0건, HTTP 4xx/5xx 0건)에서 데스크톱(`1280×900`) 및 모바일(`390×844`, 가로 넘침 0건)의 What-If 토글·구버전 원문 배지·UTF-16 원문 하이라이트·Relate Cypher·Defer 새로고침 복원·4사례 전환을 확인했다. 초기 390px 한국어 캡처에서 `구버전 원문` 배지 노드의 제목 하단 잘림을 발견해 `src/graph-layout.ts` 및 `src/insights.css`를 수정·재빌드한 뒤 재캡처로 해소를 확인했다.
+- **미완료·한계:** 원격 `git push`, 3-OS GitHub Actions 실행, GitHub Pages 활성화 및 비로그인 공개 접속 확인, `v0.2.0-hackathon` 릴리스, 데모 영상, Devpost 제출, 독립 인간 사용자 관찰(X05–X09)은 아직 미실행 상태다.
+
+## X23 수상 경쟁력 보강 검증 계획 — 2026-12-04
+
+- **연결:** D23. 실행 전 사전 계획이며 실제 관측 결과를 완료 후 아래에 덧붙인다.
+- **검증 대상:**
+  1. Relate 그래프 분석(`GET /api/insights`), 상위 의존 탐색(`GET /api/items/:id/upstream`), `ImpactResult` 실시간 엔진 텔레메트리(`elapsedMs`, Cypher), 단일 `.rl` 내보내기 및 별도 프로세스 read-only 재열기.
+  2. 로컬 MCP 서버(`server/mcp.ts`): read-only `.rl`/디렉터리 모드와 라이브 HTTP API 모드에서 JSON-RPC 2.0 `initialize` → `tools/list` → `tools/call` 7개 도구 동작 및 단일 쓰기 소유자 경계 준수(`npm run mcp:smoke` + 통합 테스트).
+  3. 입력 마찰 해소: 원문 선택→1클릭 UTF-16 인용 캡처, 결정적 Markdown/ADR 스캐너의 정확한 UTF-16 오프셋·`proposed` 격리 저장, 앱 내 큐레이션 사례(Ripple API/SemVer) 멱등 로드.
+  4. 문서·CI·UI: EN/KO 번역 완전성(`tests/i18n.test.ts`), 전체 `npm run verify`, `npm run doctor`, `npm run evaluate`, 3-OS CI 워크플로 구문, 실제 로컬 서버에서 데스크톱/390px 렌더링 확인.
+- **성공 기준:** 기존 91개 테스트와 신규 테스트 전부 통과, `format:check`/`typecheck`/`ai:doctor`/`relate:context`/`build`/`doctor`/`evaluate`/`mcp:smoke` 전부 통과, 새 npm 의존성 0개, 라이브 DB 미접근.
+- **한계 구분:** 개발 자동 검증과 로컬 렌더링 확인만으로 독립 인간 사용자 효용, 실제 macOS/Linux 원격 CI 통과(push 전), 공개 영상 업로드 및 Devpost 접수 완료를 주장하지 않는다.
+
+### X23 관측 결과 — 2026-12-04
+
+- **자동·실제 DB 검증:** `npm run verify` **100/100 통과**(재검토 후 추가된 `loadCuratedCase` 용량 preflight·MCP 분할 헤더 청크 테스트 포함), `npm run doctor` 통과, `npm run evaluate` 3개 사례 통과, `npm run mcp:smoke` 통과(135,168 bytes `.rl`, 7개 도구). 로컬 Markdown 링크 618건 오류 0건.
+- **로컬 환경 실패 기록:** `npm run reproduce`는 Windows 호스트의 `npm-cache/_cacache` 파일 열기 오류(`UNKNOWN -4094`)로 1회 실패해 미통과로 기록하며, push 후 3-OS GitHub Actions `npm ci`로 깨끗한 설치를 검증한다. 상세 인수인계는 [HANDOFF_2026-12-04.md](../HANDOFF_2026-12-04.md)에 정리했다.
+- **실제 브라우저 검증:** 임시 `.rl` 단일 소유자 프로덕션 서버(포트 4371)에서 실제 Chrome CDP로 데스크톱(1280×900) 및 390×844(`clientWidth 390 / scrollWidth 390`, 가로 넘침 없음, 콘솔 오류/경고 0건) 확인. `Graph insights` → Ripple API 사례 원클릭 로드 → `Relate live query`(0.42 ms · 5 nodes · 4 links, openCypher, 상위 전제 조건) → Apply/Defer 저장/새로고침 복원 → `Documents` 빠른 초안 스캔 → 한국어 전환을 확인했다. 최초 캡처에서 발견한 스캐너 체크박스 세로 정렬 오류를 `src/insights.css`에서 수정 후 재캡처해 해소했다.
+- **미완료·한계:** 로컬 작업 트리 상태이며 아직 push 전이므로 3-OS 원격 CI(macOS/Linux) 실행, YouTube/Vimeo 영상 공개 재생, 최종 GitHub Release, Devpost 접수 및 독립 인간 사용자 효용 검증은 별도 남아 있다.
+
 ## X22 검증 후보 main 병합 — 2026-12-04 (사후 실행 기록)
 
 - **확인 범위:** 사용자 요청 후 공개 PR #1의 head/base, 병합 가능 상태와 exact-head CI를 확인하고 expected head SHA를 지정해 병합했다.

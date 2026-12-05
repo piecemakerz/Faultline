@@ -10,10 +10,10 @@ export function graphConnections(edges: PathEdge[], propagation: boolean) {
   }));
 }
 
-export const nodeSize = { width: 212, height: 98 };
+export const nodeSize = { width: 224, height: 108 };
 
 export function layoutImpact(result: ImpactResult, compact = false) {
-  const size = compact ? { width: 160, height: 108 } : nodeSize;
+  const size = compact ? { width: 172, height: 122 } : nodeSize;
   const items = [result.target, ...result.impacts.map((impact) => impact.item)];
   const edges = [
     ...new Map(

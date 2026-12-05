@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "tsx server/index.ts",
     "build": "tsc --noEmit && vite build",
+    "build:pages": "tsx scripts/build-pages.ts",
     "start": "tsx server/index.ts --production",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
@@ -30,6 +31,9 @@
     "judge:prepare:ripple": "tsx scripts/judge.ts prepare --case ripple-review-contract",
     "judge:inspect": "tsx scripts/judge.ts inspect",
     "judge:start": "tsx scripts/judge.ts start",
+    "export:rl": "tsx scripts/export-rl.ts",
+    "mcp": "tsx server/mcp.ts",
+    "mcp:smoke": "tsx scripts/mcp-smoke.ts",
     "ai": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-astra.ps1",
     "ai:doctor": "tsx scripts/ai-doctor.ts",
     "ci:status": "tsx scripts/ci-status.ts",

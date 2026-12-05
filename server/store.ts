@@ -18,11 +18,15 @@ import type {
   Impact,
   ImpactPath,
   ImpactResult,
+  ImpactTrace,
   Item,
+  RelateQueryTelemetry,
   Review,
   ReviewEvent,
   ReviewWrite,
   SourceVersion,
+  UpstreamDependency,
+  UpstreamResult,
   Workspace,
 } from '../shared/types.js';
 import {
@@ -45,16 +49,35 @@ export const IMPACT_QUERY = `MATCH p=(i:Item)-[:DEPENDS_ON*1..${MAX_DEPTH}]->(a:
 WHERE i.id <> $id AND all(r IN relationships(p) WHERE r.status = 'confirmed')
 AND all(n IN nodes(p) WHERE single(m IN nodes(p) WHERE m.id = n.id))
 RETURN p LIMIT ${MAX_PATHS + 1}`;
+export const WHAT_IF_IMPACT_QUERY = `MATCH p=(i:Item)-[:DEPENDS_ON*1..${MAX_DEPTH}]->(a:Item {id:$id})
+WHERE i.id <> $id AND all(r IN relationships(p) WHERE r.status IN ['confirmed', 'proposed'])
+AND all(n IN nodes(p) WHERE single(m IN nodes(p) WHERE m.id = n.id))
+RETURN p LIMIT ${MAX_PATHS + 1}`;
+export const UPSTREAM_QUERY = `MATCH p=(a:Item {id:$id})-[:DEPENDS_ON*1..${MAX_DEPTH}]->(u:Item)
+WHERE u.id <> $id AND all(r IN relationships(p) WHERE r.status = 'confirmed')
+AND all(n IN nodes(p) WHERE single(m IN nodes(p) WHERE m.id = n.id))
+RETURN p LIMIT ${MAX_PATHS + 1}`;
 
 const props = <T>(value: unknown): T => (value as NodeValue).properties as T;
+const roundMs = (value: number) => Math.round(value * 1000) / 1000;
 
 export class RippleStore {
   readonly db: Database;
   readonly conn: ReturnType<Database['connect']>;
-  constructor(readonly path: string) {
-    if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
-    this.db = Database.open(path);
+  readonly readOnly: boolean;
+  constructor(
+    readonly path: string,
+    options?: { readOnly?: boolean },
+  ) {
+    this.readOnly = !!options?.readOnly;
+    if (path !== ':memory:' && !this.readOnly) mkdirSync(dirname(path), { recursive: true });
+    this.db = this.readOnly ? Database.open(path, { readOnly: true }) : Database.open(path);
     this.conn = this.db.connect();
+  }
+  storageMode() {
+    if (this.path === ':memory:') return 'In-memory';
+    if (this.path.endsWith('.rl')) return 'Single-file (.rl)';
+    return 'Directory · WAL + Parquet checkpoint';
   }
   query(cypher: string, params: Record<string, ParamValue> = {}) {
     return this.conn.query(cypher, params);
@@ -198,65 +221,102 @@ export class RippleStore {
         engine: 'Relate',
         version: '1.0.1',
         path: this.path,
-        storage: 'Directory · WAL + Parquet checkpoint',
+        storage: this.storageMode(),
       },
       synthetic: !this.query(
         "MATCH (m:Mutation) WHERE m.operation IS NULL OR m.operation <> 'review' RETURN m.id LIMIT 1",
       ).rows.length,
     };
   }
-  impact(id: string): ImpactResult {
+  private buildTelemetry(
+    cypher: string,
+    targetId: string,
+    queryResult: ReturnType<RippleStore['query']>,
+  ): RelateQueryTelemetry {
+    const summary = queryResult.consume();
+    const graph = queryResult.graph();
+    return {
+      engine: 'Relate',
+      version: '1.0.1',
+      cypher,
+      targetId,
+      elapsedMs: roundMs(summary.elapsedMs),
+      parseMs: roundMs(summary.parseMs),
+      planMs: roundMs(summary.planMs),
+      executeMs: roundMs(summary.executeMs),
+      graphNodes: graph.nodes.length,
+      graphRelationships: graph.relationships.length,
+      rowsReturned: queryResult.rows.length,
+    };
+  }
+  private hydratePath(
+    raw: PathValue,
+    evidenceCache: Map<string, EvidenceDetail | null>,
+  ): { path: ImpactPath; nodes: Item[]; relCount: number } {
+    const nodes = raw.filter((n) => n.kind === 'node').map((n) => props<Item>(n));
+    const rels = raw.filter((n) => n.kind === 'relationship') as RelationshipValue[];
+    const path: ImpactPath = {
+      nodes,
+      edges: rels.map((r, index) => {
+        const d = r.properties as unknown as ImpactPath['edges'][number];
+        if (!evidenceCache.has(d.evidenceId)) {
+          try {
+            evidenceCache.set(d.evidenceId, this.getEvidence(d.evidenceId));
+          } catch (error) {
+            if (!(error instanceof AppError)) throw error;
+            evidenceCache.set(d.evidenceId, null);
+          }
+        }
+        return {
+          id: d.id,
+          from: nodes[index].id,
+          to: nodes[index + 1].id,
+          status: d.status,
+          evidenceId: d.evidenceId,
+          evidence: evidenceCache.get(d.evidenceId) ?? null,
+        };
+      }),
+    };
+    return { path, nodes, relCount: rels.length };
+  }
+  private runImpactTraversal(id: string, includeProposed: boolean): ImpactTrace {
     const target = this.getItem(id);
-    const rows = this.query(IMPACT_QUERY, { id }).rows;
+    const cypher = includeProposed ? WHAT_IF_IMPACT_QUERY : IMPACT_QUERY;
+    const queryResult = this.query(cypher, { id });
+    const rows = queryResult.rows;
+    const telemetry = this.buildTelemetry(cypher, id, queryResult);
     const grouped = new Map<string, Impact>();
     const evidenceCache = new Map<string, EvidenceDetail | null>();
     let depthBoundary = false;
     for (const row of rows.slice(0, MAX_PATHS)) {
-      const raw = row.p as PathValue;
-      const nodes = raw.filter((n) => n.kind === 'node').map((n) => props<Item>(n));
-      const rels = raw.filter((n) => n.kind === 'relationship') as RelationshipValue[];
-      const path: ImpactPath = {
-        nodes,
-        edges: rels.map((r, index) => {
-          const d = r.properties as unknown as ImpactPath['edges'][number];
-          if (!evidenceCache.has(d.evidenceId)) {
-            try {
-              evidenceCache.set(d.evidenceId, this.getEvidence(d.evidenceId));
-            } catch (error) {
-              if (!(error instanceof AppError)) throw error;
-              evidenceCache.set(d.evidenceId, null);
-            }
-          }
-          return {
-            id: d.id,
-            from: nodes[index].id,
-            to: nodes[index + 1].id,
-            status: d.status,
-            evidenceId: d.evidenceId,
-            evidence: evidenceCache.get(d.evidenceId) ?? null,
-          };
-        }),
-      };
-      depthBoundary ||= rels.length === MAX_DEPTH;
+      const { path, nodes, relCount } = this.hydratePath(row.p as PathValue, evidenceCache);
+      depthBoundary ||= relCount === MAX_DEPTH;
       const existing = grouped.get(nodes[0].id);
       if (existing) {
         existing.paths.push(path);
-        existing.depth = Math.min(existing.depth, rels.length);
+        existing.depth = Math.min(existing.depth, relCount);
         existing.evidenceComplete &&= path.edges.every((e) => !!e.evidence);
       } else
         grouped.set(nodes[0].id, {
           item: nodes[0],
-          depth: rels.length,
+          depth: relCount,
           paths: [path],
           evidenceComplete: path.edges.every((e) => !!e.evidence),
         });
     }
+    const pathProposed = (path: ImpactPath) => path.edges.some((e) => e.status === 'proposed');
+    const impactProposedOnly = (impact: Impact) =>
+      impact.paths.length > 0 && impact.paths.every(pathProposed);
     const impacts = [...grouped.values()].sort(
-      (a, b) => a.depth - b.depth || a.item.id.localeCompare(b.item.id),
+      (a, b) =>
+        Number(impactProposedOnly(a)) - Number(impactProposedOnly(b)) ||
+        a.depth - b.depth ||
+        a.item.id.localeCompare(b.item.id),
     );
     for (const i of impacts)
       i.paths.sort(
         (a, b) =>
+          Number(pathProposed(a)) - Number(pathProposed(b)) ||
           a.edges.length - b.edges.length ||
           a.edges
             .map((e) => e.id)
@@ -264,7 +324,7 @@ export class RippleStore {
             .localeCompare(b.edges.map((e) => e.id).join()),
       );
     const limited = rows.length > MAX_PATHS || depthBoundary;
-    return {
+    const result: ImpactResult = {
       target,
       impacts,
       excluded: this.workspaceItems().filter((i) => i.id !== id && !grouped.has(i.id)),
@@ -281,6 +341,75 @@ export class RippleStore {
             ]
           : []),
       ],
+      ...(includeProposed ? { includesProposed: true } : {}),
+    };
+    return { result, telemetry };
+  }
+  traceImpact(id: string): ImpactTrace {
+    return this.runImpactTraversal(id, false);
+  }
+  impact(id: string): ImpactResult {
+    return this.traceImpact(id).result;
+  }
+  traceWhatIfImpact(id: string): ImpactTrace {
+    return this.runImpactTraversal(id, true);
+  }
+  whatIfImpact(id: string): ImpactResult {
+    return this.traceWhatIfImpact(id).result;
+  }
+  upstream(id: string): UpstreamResult {
+    const item = this.getItem(id);
+    const queryResult = this.query(UPSTREAM_QUERY, { id });
+    const rows = queryResult.rows;
+    const telemetry = this.buildTelemetry(UPSTREAM_QUERY, id, queryResult);
+    const grouped = new Map<string, UpstreamDependency>();
+    const evidenceCache = new Map<string, EvidenceDetail | null>();
+    let depthBoundary = false;
+    for (const row of rows.slice(0, MAX_PATHS)) {
+      const { path, nodes, relCount } = this.hydratePath(row.p as PathValue, evidenceCache);
+      depthBoundary ||= relCount === MAX_DEPTH;
+      const upstreamItem = nodes[nodes.length - 1];
+      const existing = grouped.get(upstreamItem.id);
+      if (existing) {
+        existing.paths.push(path);
+        existing.depth = Math.min(existing.depth, relCount);
+        existing.evidenceComplete &&= path.edges.every((e) => !!e.evidence);
+      } else
+        grouped.set(upstreamItem.id, {
+          item: upstreamItem,
+          depth: relCount,
+          paths: [path],
+          evidenceComplete: path.edges.every((e) => !!e.evidence),
+        });
+    }
+    const dependencies = [...grouped.values()].sort(
+      (a, b) => a.depth - b.depth || a.item.id.localeCompare(b.item.id),
+    );
+    for (const dep of dependencies)
+      dep.paths.sort(
+        (a, b) =>
+          a.edges.length - b.edges.length ||
+          a.edges
+            .map((e) => e.id)
+            .join()
+            .localeCompare(b.edges.map((e) => e.id).join()),
+      );
+    const limited = rows.length > MAX_PATHS || depthBoundary;
+    return {
+      item,
+      dependencies,
+      limited,
+      maxDepth: MAX_DEPTH,
+      maxPaths: MAX_PATHS,
+      warnings: [
+        ...(limited
+          ? ['Results may be incomplete: the traversal reached its depth or path limit.']
+          : []),
+        ...(dependencies.some((d) => !d.evidenceComplete)
+          ? ['Some upstream paths have missing or invalid evidence.']
+          : []),
+      ],
+      telemetry,
     };
   }
   private workspaceItems() {

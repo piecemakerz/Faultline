@@ -15,6 +15,7 @@ import type {
 } from '../shared/types.js';
 import { api } from './api.js';
 import { evidenceMatches } from '../shared/evidence-selection.js';
+import { scanSourceDocument, type DocumentScanResult } from '../shared/markdown-scanner.js';
 import { Relationships } from './Relationships.js';
 import type { DocumentPanel } from './workflow-overview.js';
 import { useSampleGuide } from './sample-guide-context.js';
@@ -151,6 +152,9 @@ export function Documents({
   const [failedControl, setFailedControl] = useState('');
   const [receipt, setReceipt] = useState<DocumentReceipt>();
   const [createdIds, setCreatedIds] = useState<string[]>([]);
+  const [scanResult, setScanResult] = useState<DocumentScanResult | null>(null);
+  const [selectedDraftItems, setSelectedDraftItems] = useState<Record<string, boolean>>({});
+  const [selectedDraftLinks, setSelectedDraftLinks] = useState<Record<string, boolean>>({});
   // Reuse the key after a lost response; changed input gets a different request.
   const requests = useRef(new Map<string, string>());
   const source = workspace.sources.find((s) => s.id === sourceId);
@@ -236,6 +240,103 @@ export function Documents({
       setBusy(false);
     }
   }
+  function runDocumentScan() {
+    if (!source) return;
+    const scanned = scanSourceDocument(source, workspace.items);
+    setScanResult(scanned);
+    setSelectedDraftItems(Object.fromEntries(scanned.items.map((item) => [item.tempId, true])));
+    setSelectedDraftLinks(Object.fromEntries(scanned.links.map((link) => [link.id, true])));
+  }
+
+  async function importScannedDrafts() {
+    if (!source || !scanResult || busy) return;
+    const chosenItems = scanResult.items.filter((d) => selectedDraftItems[d.tempId]);
+    const chosenLinks = scanResult.links.filter((l) => selectedDraftLinks[l.id]);
+    if (!chosenItems.length && !chosenLinks.length) return;
+    setBusy(true);
+    setError('');
+    setReceipt(undefined);
+    try {
+      const createdByTemp = new Map<string, Item>();
+      const newIds: string[] = [];
+      for (const draftItem of chosenItems) {
+        const saved = await api<Item>('/api/items', {
+          method: 'POST',
+          body: JSON.stringify({
+            requestId: crypto.randomUUID(),
+            kind: draftItem.kind,
+            title: draftItem.title,
+            body: draftItem.body,
+            owner: owner.trim() || 'Me',
+            evidence: {
+              sourceId: source.id,
+              start: draftItem.start,
+              end: draftItem.end,
+              quote: draftItem.quote,
+            },
+          }),
+        });
+        createdByTemp.set(draftItem.tempId, saved);
+        newIds.push(saved.id);
+      }
+      let createdLinks = 0;
+      for (const draftLink of chosenLinks) {
+        const { fromRef, toRef } = draftLink;
+        const fromItem =
+          fromRef.kind === 'draft'
+            ? createdByTemp.get(fromRef.tempId)
+            : workspace.items.find((i) => i.id === fromRef.itemId);
+        const toItem =
+          toRef.kind === 'draft'
+            ? createdByTemp.get(toRef.tempId)
+            : workspace.items.find((i) => i.id === toRef.itemId);
+        if (!fromItem || !toItem || fromItem.id === toItem.id) continue;
+        try {
+          await api<Candidate>('/api/candidates', {
+            method: 'POST',
+            body: JSON.stringify({
+              requestId: crypto.randomUUID(),
+              from: fromItem.id,
+              to: toItem.id,
+              fromRevision: fromItem.revision,
+              toRevision: toItem.revision,
+              evidence: {
+                sourceId: source.id,
+                start: draftLink.start,
+                end: draftLink.end,
+                quote: draftLink.quote,
+              },
+            }),
+          });
+          createdLinks++;
+        } catch {
+          // Skip duplicate dependency candidates while keeping other valid imports.
+        }
+      }
+      const latest = await api<Workspace>('/api/workspace');
+      onWorkspace(latest);
+      if (newIds.length) {
+        setCreatedIds((ids) => [...new Set([...ids, ...newIds])]);
+      }
+      setScanResult(null);
+      setReceipt({
+        at: 'item',
+        title: message('Imported {0} items and {1} proposed links', [
+          createdByTemp.size,
+          createdLinks,
+        ]),
+        message:
+          'Imported links are saved as proposed candidates. Review and confirm them in Relationships before running impact analysis.',
+        action: createdLinks > 0 ? 'Review candidates' : 'Choose a dependency',
+        jump: createdLinks > 0 ? 'candidates' : 'relationship',
+      });
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function reload() {
     setBusy(true);
     try {
@@ -594,6 +695,7 @@ export function Documents({
                     setSourceId(e.target.value);
                     setQuote('');
                     setOccurrence(-1);
+                    setScanResult(null);
                   }}
                 >
                   <option value="">{t('Choose a source')}</option>
@@ -606,13 +708,136 @@ export function Documents({
               </label>
               {source ? (
                 <>
-                  <SampleSource key={source.id} source={source} />
+                  <SampleSource
+                    key={source.id}
+                    source={source}
+                    onSelectQuote={(picked) => {
+                      setQuote(picked.quote);
+                      setOccurrence(picked.start);
+                    }}
+                  />
                   <p className="helper">
                     {t(
-                      'Preserved version {0}. Copy the exact passage that supports your item, dependency or update.',
+                      'Preserved version {0}. Highlight any passage above or paste an exact quote below.',
                       [source.version],
                     )}
                   </p>
+                  {!choosingEvidence && (
+                    <div className="document-scanner">
+                      <div className="document-scanner-head">
+                        <div>
+                          <h3>{t('Quick draft scan (no AI key)')}</h3>
+                          <p>
+                            {t(
+                              'Deterministic rule scan for tagged items, ADR sections, checklists, and explicit dependency phrases. Saved links remain proposed until you confirm them.',
+                            )}
+                          </p>
+                        </div>
+                        <button type="button" onClick={runDocumentScan} disabled={busy}>
+                          {t('Scan document for drafts')}
+                        </button>
+                      </div>
+                      {scanResult && scanResult.sourceId === source.id && (
+                        <>
+                          {scanResult.items.length === 0 && scanResult.links.length === 0 ? (
+                            <p className="helper">
+                              {t(
+                                'No structured item or dependency drafts matched automatically. Highlight passages above to add items manually.',
+                              )}
+                            </p>
+                          ) : (
+                            <>
+                              {scanResult.items.length > 0 && (
+                                <div className="scanner-list">
+                                  <strong>
+                                    {t('Item drafts ({0})', [scanResult.items.length])}
+                                  </strong>
+                                  {scanResult.items.map((draftItem) => (
+                                    <label key={draftItem.tempId} className="scanner-row">
+                                      <input
+                                        type="checkbox"
+                                        checked={!!selectedDraftItems[draftItem.tempId]}
+                                        onChange={(e) =>
+                                          setSelectedDraftItems((prev) => ({
+                                            ...prev,
+                                            [draftItem.tempId]: e.target.checked,
+                                          }))
+                                        }
+                                      />
+                                      <span>
+                                        <strong>
+                                          [{t(draftItem.kind)}] {draftItem.title}
+                                        </strong>
+                                        <small>
+                                          {t('Exact quote · characters {0}–{1}', [
+                                            draftItem.start,
+                                            draftItem.end,
+                                          ])}
+                                        </small>
+                                      </span>
+                                    </label>
+                                  ))}
+                                </div>
+                              )}
+                              {scanResult.links.length > 0 && (
+                                <div className="scanner-list">
+                                  <strong>
+                                    {t('Proposed link drafts ({0})', [scanResult.links.length])}
+                                  </strong>
+                                  {scanResult.links.map((draftLink) => (
+                                    <label key={draftLink.id} className="scanner-row">
+                                      <input
+                                        type="checkbox"
+                                        checked={!!selectedDraftLinks[draftLink.id]}
+                                        onChange={(e) =>
+                                          setSelectedDraftLinks((prev) => ({
+                                            ...prev,
+                                            [draftLink.id]: e.target.checked,
+                                          }))
+                                        }
+                                      />
+                                      <span>
+                                        <strong>
+                                          {draftLink.fromLabel} → {draftLink.toLabel}
+                                        </strong>
+                                        <small>
+                                          {t('Proposed dependency · characters {0}–{1}', [
+                                            draftLink.start,
+                                            draftLink.end,
+                                          ])}
+                                        </small>
+                                      </span>
+                                    </label>
+                                  ))}
+                                </div>
+                              )}
+                              <div className="scanner-actions">
+                                <button
+                                  type="button"
+                                  className="primary"
+                                  disabled={
+                                    busy ||
+                                    (!scanResult.items.some((i) => selectedDraftItems[i.tempId]) &&
+                                      !scanResult.links.some((l) => selectedDraftLinks[l.id]))
+                                  }
+                                  onClick={() => void importScannedDrafts()}
+                                >
+                                  {t('Import selected drafts')}
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() => setScanResult(null)}
+                                >
+                                  {t('Dismiss scan')}
+                                </button>
+                              </div>
+                            </>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  )}
                   <label>
                     {t('Exact evidence quote')}
                     <textarea

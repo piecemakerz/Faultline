@@ -31,6 +31,7 @@ try {
     'scripts',
     'tests',
     'evaluation',
+    'examples',
   ])
     copy(resolve(path), join(directory, path));
   console.log(`Clean checkout: ${directory}`);

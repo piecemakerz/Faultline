@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import type { EvidenceDetail, Item, SourceVersion } from '../shared/types.js';
 import { useI18n } from './i18n.js';
 import { evidenceTranslation, itemBody, sampleSource } from './sample-content.js';
@@ -76,11 +76,15 @@ export function SampleQuote({
 export function SampleSource({
   source,
   evidence,
+  onSelectQuote,
 }: {
   source: SourceVersion;
   evidence?: EvidenceDetail;
+  onSelectQuote?: (selection: { quote: string; start: number; end: number }) => void;
 }) {
   const { language, t } = useI18n();
+  const preRef = useRef<HTMLPreElement>(null);
+  const [picked, setPicked] = useState<{ quote: string; start: number; end: number } | null>(null);
   const translated = sampleSource(source, language);
   // The original alone uses the stored UTF-16 offsets. A translation highlight is
   // allowed only for an exact, authored sentence; no Korean offsets are invented.
@@ -94,18 +98,75 @@ export function SampleSource({
     evidence.end > evidence.start &&
     evidence.end <= source.text.length &&
     source.text.slice(evidence.start, evidence.end) === evidence.quote;
+
+  function captureSelection() {
+    if (!onSelectQuote || !preRef.current) return;
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0 || selection.isCollapsed) {
+      setPicked(null);
+      return;
+    }
+    const range = selection.getRangeAt(0);
+    if (
+      !preRef.current.contains(range.startContainer) ||
+      !preRef.current.contains(range.endContainer)
+    ) {
+      return;
+    }
+    const prefix = document.createRange();
+    prefix.selectNodeContents(preRef.current);
+    prefix.setEnd(range.startContainer, range.startOffset);
+    const start = prefix.toString().length;
+    const raw = range.toString();
+    const end = start + raw.length;
+    if (
+      raw.trim() &&
+      end > start &&
+      end <= source.text.length &&
+      source.text.slice(start, end) === raw
+    ) {
+      setPicked({ quote: raw, start, end });
+    } else {
+      setPicked(null);
+    }
+  }
+
   const original = (
-    <pre className="preserved-source" tabIndex={0} aria-label={t('Preserved original text')}>
-      {validEvidence ? (
-        <>
-          {source.text.slice(0, evidence.start)}
-          <mark>{evidence.quote}</mark>
-          {source.text.slice(evidence.end)}
-        </>
-      ) : (
-        source.text
+    <div>
+      <pre
+        ref={preRef}
+        className="preserved-source"
+        tabIndex={0}
+        aria-label={t('Preserved original text')}
+        onMouseUp={onSelectQuote ? captureSelection : undefined}
+        onKeyUp={onSelectQuote ? captureSelection : undefined}
+      >
+        {validEvidence ? (
+          <>
+            {source.text.slice(0, evidence.start)}
+            <mark>{evidence.quote}</mark>
+            {source.text.slice(evidence.end)}
+          </>
+        ) : (
+          source.text
+        )}
+      </pre>
+      {onSelectQuote && picked && (
+        <div className="source-selection-bar" role="status">
+          <span>{t('Highlighted characters {0}–{1}', [picked.start, picked.end])}</span>
+          <button
+            type="button"
+            onClick={() => {
+              onSelectQuote(picked);
+              setPicked(null);
+              window.getSelection()?.removeAllRanges();
+            }}
+          >
+            {t('Use highlighted passage')}
+          </button>
+        </div>
       )}
-    </pre>
+    </div>
   );
   if (!translated) return original;
   return (

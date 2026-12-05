@@ -1,8 +1,14 @@
 import { SampleBody, SampleQuote } from './SampleContent.js';
 import { itemTitle, sourceTitle } from './sample-content.js';
 import { useI18n } from './i18n.js';
-import { ArrowDown, ArrowUpRight, FileText, GitBranch } from 'lucide-react';
+import { AlertTriangle, ArrowDown, ArrowUpRight, FileText, GitBranch } from 'lucide-react';
 import type { EvidenceDetail, Impact, ImpactResult, SourceVersion } from '../shared/types.js';
+import {
+  edgeNewerSource,
+  isProposedOnlyImpact,
+  pathHasProposed,
+  pathStaleEdges,
+} from '../shared/path-signals.js';
 import { SourceFreshness } from './SourceFreshness.js';
 import { highlightedPath, type PathChoice } from './review-presentation.js';
 
@@ -15,7 +21,7 @@ export function EvidenceTrail({
   after,
   applied,
   compact = false,
-  sources,
+  sources = [],
   onRelationships,
 }: {
   result: ImpactResult;
@@ -32,6 +38,7 @@ export function EvidenceTrail({
   const { t, language } = useI18n();
   const active = highlightedPath(selected, choice);
   const path = selected.paths[active.index];
+  const proposedOnly = isProposedOnlyImpact(selected);
   return (
     <section
       className={`studio-trail ${compact ? 'compact-trail' : ''} ${selected.depth === 1 ? 'direct-trail' : ''}`}
@@ -52,6 +59,24 @@ export function EvidenceTrail({
           {selected.depth === 1 ? t('Direct impact') : t('{0} links away', [selected.depth])}
         </span>
       </div>
+      {proposedOnly && (
+        <div className="whatif-notice" role="status">
+          <AlertTriangle size={16} aria-hidden="true" />
+          <div>
+            <strong>{t('What-If preview only')}</strong>
+            <p>
+              {t(
+                'This item is reached only through unconfirmed candidates and will not be included when applying this change.',
+              )}
+            </p>
+          </div>
+          {onRelationships && (
+            <button className="studio-button secondary" onClick={onRelationships}>
+              {t('Review connections in Documents')}
+            </button>
+          )}
+        </div>
+      )}
       {!compact && itemTitle(selected.item, language) !== selected.item.title && (
         <p className="sample-original-title" lang="en">
           {selected.item.title}
@@ -60,19 +85,25 @@ export function EvidenceTrail({
       {!compact && <SampleBody item={selected.item} />}
       {(!compact || selected.paths.length > 1) && (
         <div className="studio-paths" role="group" aria-label={t('Evidence paths')}>
-          {selected.paths.map((entry, index) => (
-            <button
-              key={index}
-              aria-pressed={active.index === index}
-              onClick={() => onPath({ itemId: selected.item.id, index })}
-            >
-              <GitBranch size={14} aria-hidden="true" />
-              {t('Path {0}', [index + 1])}
-              <span>
-                {entry.edges.length} {entry.edges.length === 1 ? t('link') : t('links')}
-              </span>
-            </button>
-          ))}
+          {selected.paths.map((entry, index) => {
+            const hasStale = pathStaleEdges(entry, sources).length > 0;
+            const hasProposed = pathHasProposed(entry);
+            return (
+              <button
+                key={index}
+                aria-pressed={active.index === index}
+                onClick={() => onPath({ itemId: selected.item.id, index })}
+              >
+                <GitBranch size={14} aria-hidden="true" />
+                {t('Path {0}', [index + 1])}
+                <span>
+                  {entry.edges.length} {entry.edges.length === 1 ? t('link') : t('links')}
+                </span>
+                {hasProposed && <span className="path-badge proposed">{t('Proposed')}</span>}
+                {hasStale && <span className="path-badge stale">{t('Older source')}</span>}
+              </button>
+            );
+          })}
         </div>
       )}
       {!compact && (
@@ -99,6 +130,8 @@ export function EvidenceTrail({
         {[...(path?.edges ?? [])].reverse().map((edge) => {
           const dependent = path.nodes.find((node) => node.id === edge.from);
           const prerequisite = path.nodes.find((node) => node.id === edge.to);
+          const newer = edgeNewerSource(edge, sources);
+          const isProposed = edge.status === 'proposed';
           return (
             <li key={edge.id}>
               <span className="trail-connector" aria-hidden="true">
@@ -107,10 +140,24 @@ export function EvidenceTrail({
               <div className="trail-step-heading">
                 <span className="trail-node-dot" />
                 <h3>{dependent ? itemTitle(dependent, language) : edge.from}</h3>
+                {isProposed && (
+                  <span className="trail-signal proposed">{t('Unconfirmed candidate')}</span>
+                )}
+                {newer && edge.evidence && (
+                  <span className="trail-signal stale">
+                    {t('Older source (v{0} → v{1})', [edge.evidence.source.version, newer.version])}
+                  </span>
+                )}
               </div>
               <p className="trail-relation">
                 {t('Depends on')}{' '}
                 <strong>{prerequisite ? itemTitle(prerequisite, language) : edge.to}</strong>
+                {isProposed && (
+                  <span className="trail-relation-note">
+                    {' '}
+                    · {t('Excluded from Apply until confirmed')}
+                  </span>
+                )}
               </p>
               {edge.evidence ? (
                 <div className="trail-proof">

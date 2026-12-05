@@ -1,5 +1,6 @@
 * text=auto eol=lf
 *.ps1 text eol=crlf
+*.rl binary
 # Preserve reviewed upstream Markdown, including its original whitespace.
 .agents/skills/vercel-react-best-practices/** -whitespace
 .agents/skills/frontend-design/** -whitespace

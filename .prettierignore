@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-pages/
 .runtime/
 package-lock.json
 docs/RIPPLE_HANDOFF.md

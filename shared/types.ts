@@ -55,6 +55,87 @@ export interface ImpactResult {
   maxDepth: number;
   maxPaths: number;
   warnings: string[];
+  includesProposed?: boolean;
+}
+export interface RelateQueryTelemetry {
+  engine: string;
+  version: string;
+  cypher: string;
+  targetId: string;
+  elapsedMs: number;
+  parseMs: number;
+  planMs: number;
+  executeMs: number;
+  graphNodes: number;
+  graphRelationships: number;
+  rowsReturned: number;
+}
+export interface UpstreamDependency {
+  item: Item;
+  depth: number;
+  paths: ImpactPath[];
+  evidenceComplete: boolean;
+}
+export interface UpstreamResult {
+  item: Item;
+  dependencies: UpstreamDependency[];
+  limited: boolean;
+  maxDepth: number;
+  maxPaths: number;
+  warnings: string[];
+  telemetry: RelateQueryTelemetry;
+}
+export interface ImpactTrace {
+  result: ImpactResult;
+  telemetry: RelateQueryTelemetry;
+}
+export interface BlastRadiusEntry {
+  item: Item;
+  directDownstream: number;
+  indirectDownstream: number;
+  totalDownstream: number;
+  maxDownstreamDepth: number;
+  upstreamCount: number;
+  proposalId?: string;
+  limited: boolean;
+}
+export interface StaleDependency {
+  dependencyId: string;
+  from: Pick<Item, 'id' | 'title' | 'kind'>;
+  to: Pick<Item, 'id' | 'title' | 'kind'>;
+  evidenceId: string;
+  sourceId: string;
+  sourceTitle: string;
+  currentVersion: string;
+  latestVersion: string;
+  latestSourceId: string;
+}
+export interface WorkspaceInsights {
+  blastRadius: BlastRadiusEntry[];
+  staleDependencies: StaleDependency[];
+  summary: {
+    totalItems: number;
+    confirmedDependencies: number;
+    proposedCandidates: number;
+    sourceVersions: number;
+    appliedChanges: number;
+    recordedReviews: number;
+    reviewEvents: number;
+    storageMode: string;
+  };
+  telemetry: {
+    engine: string;
+    version: string;
+    elapsedMs: number;
+  };
+}
+export type CuratedCaseId = 'ripple-review-contract' | 'semver-deprecation' | 'async-owner';
+export interface LoadedCaseResponse {
+  caseName: CuratedCaseId;
+  alreadyLoaded: boolean;
+  proposal: Proposal;
+  selectedItemId: string;
+  summary: { sources: number; items: number; relations: number };
 }
 export interface Change {
   id: string;

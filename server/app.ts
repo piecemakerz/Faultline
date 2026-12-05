@@ -5,6 +5,7 @@ import type { RippleStore } from './store.js';
 import { Ingestion } from './ingestion.js';
 import { readHistory } from './history.js';
 import { readChanges } from './changes.js';
+import { loadCuratedCase, readInsights } from './insights.js';
 
 const id = z.string().min(1).max(150);
 export const changeInput = z
@@ -24,6 +25,12 @@ const reviewInput = z
     reason: z.string().trim().min(1, 'Add a reason for your decision.').max(4000),
   })
   .strict();
+
+function parseIncludeProposed(value: unknown): boolean {
+  if (value === undefined || value === '' || value === 'false') return false;
+  if (value === 'true') return true;
+  throw new AppError(400, 'INVALID_INPUT', 'includeProposed must be true or false.');
+}
 
 export function createApp(store: RippleStore) {
   const app = express();
@@ -46,12 +53,30 @@ export function createApp(store: RippleStore) {
     res.json({ ok: true, engine: 'Relate', version: '1.0.1' });
   });
   app.get('/api/workspace', (_req, res) => res.json(store.workspace()));
+  app.get('/api/insights', (_req, res) => res.json(readInsights(store)));
   app.get('/api/history', (req, res) => res.json(readHistory(store, req.query)));
-  app.get('/api/items/:id/impact', (req, res) => res.json(store.impact(req.params.id)));
+  app.get('/api/items/:id/impact', (req, res) =>
+    res.json(
+      parseIncludeProposed(req.query.includeProposed)
+        ? store.whatIfImpact(req.params.id)
+        : store.impact(req.params.id),
+    ),
+  );
+  app.get('/api/items/:id/trace', (req, res) =>
+    res.json(
+      parseIncludeProposed(req.query.includeProposed)
+        ? store.traceWhatIfImpact(req.params.id)
+        : store.traceImpact(req.params.id),
+    ),
+  );
+  app.get('/api/items/:id/upstream', (req, res) => res.json(store.upstream(req.params.id)));
   app.get('/api/evidence/:id', (req, res) => res.json(store.getEvidence(req.params.id)));
   app.get('/api/changes', (req, res) => res.json(readChanges(store, req.query)));
   app.get('/api/changes/:id', (req, res) => res.json(store.getChange(req.params.id)));
   // All store calls are synchronous; no await may interleave a transaction on this connection.
+  app.post('/api/cases/:caseName/load', (req, res) =>
+    res.status(201).json(loadCuratedCase(store, ingestion, req.params.caseName)),
+  );
   app.post('/api/sources', (req, res) => res.status(201).json(ingestion.source(req.body)));
   app.post('/api/items', (req, res) => res.status(201).json(ingestion.item(req.body)));
   app.post('/api/candidates', (req, res) => res.status(201).json(ingestion.candidate(req.body)));

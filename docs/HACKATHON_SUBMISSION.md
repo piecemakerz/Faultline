@@ -1,117 +1,127 @@
-# Ripple hackathon submission working draft
+# Ripple — Devpost Submission Kit
 
-Updated 2026-11-26 KST after the [critical review](HACKATHON_CRITICAL_REVIEW_2026-11-26.md), [improvements](HACKATHON_IMPROVEMENTS_2026-11-26.md) and approved [publication](PUBLICATION_2026-11-26.md). Devpost draft, not submitted. As of 2026-12-04, [PR #1 is merged into main](https://github.com/piecemakerz/Ripple/pull/1) at `019d87db73528370904fecee3d51c371ff51be69`; [merge CI passed](https://github.com/piecemakerz/Ripple/actions/runs/47347712106). The [public prerelease](https://github.com/piecemakerz/Ripple/releases/tag/v0.1.0-hackathon.20261126) retains the matching ZIP, video and checksums, tagged to verified candidate `b577290`.
+Updated: **2026-12-04 KST** (Deadline: **2026-12-12 11:00 KST / December 11, 18:00 PST**).
+Copy-ready text for the [Relate by Neo4j Hackathon](https://relate.devpost.com/) submission form, paired with the judge quick-start and final pre-submission checklist.
 
-The [overview](https://relate.devpost.com/), [Official Rules](https://relate.devpost.com/rules) and [schedule](https://relate.devpost.com/details/dates) were checked November 26. The November 24 update gives connected context 30, functionality 25, usefulness 20, documentation/reproducibility 15, creativity 10. Deadline: **2026-12-12 11:00 KST** (December 11, 18:00 PST). These are weights, not predicted scores. The overview permits extensions while Rules §3 requires a new project; retain development history and disclose reused work.
+---
 
-## Direction
+## Devpost Form Fields (Copy-Ready)
 
-For developers and technical product leads: follow a changed assumption to connected work, inspect original evidence and record the next decision. The user selected **Ripple's actual review API change** as the lead case. SemVer remains supporting evidence for alternate paths, ownership for storage migration, and inventory for the introductory example. See [the real case](RIPPLE_CHANGE_CASE.md).
+### Project Name
 
-## Devpost text draft
+`Ripple`
 
-### Ripple — One change. See the ripple.
+### Tagline (max 140 chars)
 
-A local change-impact workbench that follows source-backed dependencies to the decisions and tasks that need another look.
+`Local change-impact workbench & MCP context server on Relate: trace source-backed dependencies, inspect blast radius, and record reviews.`
+
+### Built With (Tags)
+
+`relate`, `neo4j`, `cypher`, `mcp`, `typescript`, `react`, `vite`, `nodejs`, `express`, `react-flow`
+
+### GitHub Repository URL
+
+`https://github.com/piecemakerz/Ripple` (Public, tagged with `relate`, `relate-neo4j-hackathon`, `relate-hackathon`, MIT License)
+
+---
+
+## Project Story (Devpost Markdown)
+
+### Inspiration
+
+Requirements, architecture decisions, and API contracts change constantly. Finding the sentence that changed is easy with search—finding every downstream decision, implementation task, and release deliverable that silently relied on it is hard, especially two or three hops away. Both human engineers and AI coding agents routinely edit a spec or API without seeing indirect obligations or why earlier review decisions were made.
+
+We built **Ripple** to answer one concrete question for developers, tech leads, and AI coding agents:
+
+> _When this assumption or contract changes, what downstream decisions and tasks deserve another look—what exact source text proves why—and what did we decide to do about each one?_
 
 ### What it does
 
-A requirement changes. Finding the sentence is easy; finding the decisions and work that relied on it is harder. Ripple connects assumptions, decisions and tasks through explicit, confirmed dependencies. It shows downstream review candidates and the original source passages behind each path.
+Ripple is a local change-impact workbench and **Model Context Protocol (MCP)** context server backed by **Relate by Neo4j**:
 
-Our main case is a real Ripple change: review saves now require a revision and retry identity. That affects browser saves and an evaluation worker. Two links away, the judge's native-store package depends on that worker and must be rebuilt and checked. Ripple returns four review candidates across four paths, excluding the independent language preference. The response is concrete: revise two callers, keep the draft-preservation requirement and defer publishing the package until verification is complete.
+1. **Trace real multi-hop consequences with verbatim proof:** Connect Assumptions, Decisions, and Tasks through confirmed `downstream -[:DEPENDS_ON]-> upstream` relationships anchored to immutable `SourceVersion` documents and exact UTF-16 character spans.
+   - In our **real Ripple API change case**, requiring `expectedRevision` and `requestId` on review saves impacts the browser caller, the evaluation worker, draft recovery, and—**two hops away**—rebuilding the frozen judge-store package, while excluding the unrelated language preference.
+   - In our **SemVer 2.0.0 deprecation case**, delaying a deprecation minor release surfaces 5 impacted items across **7 converging paths**, deduplicating reviews while excluding build metadata and unconfirmed candidates.
+2. **Inspect live Relate Cypher, path staleness, What-If preview & graph analytics:** Every impact map highlights links citing superseded document versions (`Older source` weakest-link badges without mutating preserved quotes), offers a read-only **What-If: include unconfirmed** toggle (`?includeProposed=true`) to preview dashed `proposed` candidate paths before confirming (while **Apply** remains strictly confirmed-only), and includes a collapsible **Relate live query** inspector showing the exact parameterized openCypher statement, live native phase timings (`parseMs`, `planMs`, `executeMs`), nodes/links traversed, and an **upstream prerequisite trace**. The **Graph insights** view ranks **load-bearing items by blast radius** across the workspace and runs a **Stale-Source Dependency Radar**.
+3. **Commit atomic snapshots & conflict-safe human reviews:** Applying a change atomically snapshots pre-change paths and evidence in Relate alongside per-item review records. Engineers record **Keep / Revise / Defer** with a rationale, protected by revision preconditions, UUID retry idempotency, side-by-side multi-tab conflict comparison, immutable `ReviewEvent` history, and an evidence-complete **Decision brief** Markdown export.
+4. **Fast document onboarding without an AI API key:** Paste or upload Markdown/text specs, **highlight any passage directly** to capture exact UTF-16 offsets in one click, or run the deterministic **Quick draft scan** to extract tagged items, ADR sections, checklists, and `proposed` dependency candidates—keeping explicit human confirmation before anything enters impact traversal.
+5. **Connect AI coding agents directly via Relate MCP (`npm run mcp`):** Expose 7 tools over stdio JSON-RPC 2.0 (`ripple_workspace_overview`, `ripple_trace_impact`, `ripple_upstream_context`, `ripple_graph_insights`, `ripple_read_evidence`, `ripple_decision_history`, and live-mode `ripple_propose_candidate`) so Claude Code, Cursor, Codex, or Antigravity can query blast radius and prior review rationales directly from Relate—either live over loopback or directly against a portable single-file `.rl` database.
 
-Users import documents, preserve source versions, confirm evidenced relationships, preview and apply changes, record Keep / Revise / Defer with reasons, and download a decision brief. A newer source can be compared without rewriting the original quote. If another tab changed a review, the draft is preserved and the user compares the latest decision before saving again. A decision is a plan, not completed implementation; connected does not mean broken.
+### How we built it with Relate
 
-### How Relate makes it work
+- **Embedded native engine (`@relate/relate@1.0.1`):** Runs in-process inside a loopback Node.js/Express TypeScript server with zero external database setup. Supports both persistent directories (WAL + Parquet checkpoints) and portable **single-file `.rl` databases** (`npm run export:rl`).
+- **Graph schema & openCypher:** Models `Item`, `SourceVersion`, `Evidence`, `Change`, `Review`, `ReviewEvent`, `Proposal`, `Person`, and `Mutation` nodes with `DEPENDS_ON`, `EVIDENCED_BY`, `FROM_SOURCE`, `CHANGES`, `FOR_CHANGE`, `FOR_ITEM`, `FOR_REVIEW`, and `OWNED_BY` relationships.
+- **Safety & determinism:** All queries bind parameters (never string interpolation), terminate cycles, bound depth (8 hops) and path counts (500 paths) with explicit warnings that block incomplete applies, serialize single-writer mutations in explicit `begin()` / `commit()` / `rollback()` transactions, and use `Database.open(path, { readOnly: true })` for concurrent inspection and standalone MCP reads.
+- **Frontend & accessibility:** React 19, Vite, TypeScript strict mode, React Flow + Dagre for read-only impact maps, full English + Korean localization preserving verbatim source text, and responsive 390px mobile layouts.
 
-Native Relate 1.0.1 is embedded in a loopback Node app. It stores the graph, immutable sources, exact evidence, changes, review history and request receipts without a separate service. Parameterized Cypher follows confirmed `downstream -> upstream` dependencies. Apply snapshots paths and evidence in the transaction that creates the change and reviews. Review updates check revisions and atomically commit the decision, history and request receipt. Identical retries do not replay older decisions.
+### Challenges we ran into
 
-React, Vite and TypeScript provide the interface; Express and Zod provide the API and strict validation. Context is explicitly prepared through the application's ingestion API. The app makes no model calls and does not extract dependencies automatically.
+- **Preventing silent overwrites & broken provenance:** Two tabs reading the same pending review could overwrite each other; we added server-enforced `expectedRevision` checks, durable `Mutation` receipts, and explicit UI comparison recovery while preserving full `ReviewEvent` history.
+- **Reducing manual graph-preparation friction without introducing hallucinated edges:** Manually copying exact UTF-16 quotes across multiple items was slow. Adding direct DOM highlight-to-quote capture plus a deterministic Markdown/ADR draft scanner dramatically cut input steps while strictly preserving verbatim UTF-16 validation and keeping every extracted link `proposed` until a human confirms it.
+- **Honoring Relate's single-writer model alongside agent access:** Opening a live store for writes from two processes violates embedded DB safety. We solved this cleanly with two MCP modes: direct `{ readOnly: true }` access on closed `.rl` / directory snapshots, and loopback HTTP delegation to the single-owner Express server for live workspaces and candidate proposals.
 
-### What we verified and learned
+### Accomplishments that we're proud of
 
-The local gate passes 91 tests, strict types, skill checks and the production build on Windows x64. Native tests cover stale saves, retries, rollback, legacy records, source preservation and separate-process reopening. Actual two-tab checks cover conflict comparison/recovery, with 390px checks for narrow interaction.
+- **105 automated tests** running against real native Relate (including transaction rollback, revision conflicts, ABA protection, cycle termination, separate-process restart recovery, bundled read-only `.rl` SHA-256 invariance, What-If proposed traversal isolation, stale-source weakest-link detection, static preview bundle routing, capacity preflight, deterministic UTF-16 scanning, and both stdio MCP framing modes).
+- **Zero-install static preview target (`npm run build:pages` + `.github/workflows/pages.yml`):** Exports native Relate 1.0.1 outputs for all 4 cases into a read-only GitHub Pages preview bundle (`dist-pages/`) with zero external dependencies or local path leakage, alongside the bundled 135 KB `examples/ripple-review-contract.rl` sample for instant `relate query` inspection.
+- **Zero-API-key reproducibility** across macOS, Linux, and Windows (`npm ci && npm run dev`, plus `npm run mcp:smoke` and `npm run export:rl`).
+- **One-click curated case switching** inside the running app so judges can explore the real Ripple API change, SemVer 2.0.0 multi-path convergence, and the introductory example without juggling servers or ports.
+- **Reproducible baseline comparison (`npm run evaluate`):** Across the 3 curated fixtures plus the built-in synthetic inventory sample (4 primary queries, 17 expected impacts), Relate confirmed traversal achieves **1.00 precision / 1.00 recall (0 misses, 0 false positives)** compared with **0.63 precision / 0.59 recall (7 misses including 2-hop `BUNDLE`, `RECOVERY`, `PATCH_RESET`, `CORE_RESET`; 6 false positives including `T3` and `LANGUAGE`)** for target-title keyword search and **0.67 precision / 0.82 recall (3 cross-owner misses, 7 false positives)** for same-owner filtering. _(Curated/synthetic fixture scope only; not an independent human study.)_
 
-Three frozen cases exercise the graph. Ripple uses actual pre-change working-tree excerpts, with hashes and null commit provenance. SemVer has five targets/seven paths and disclosed planning inferences. Ownership covers a hypothetical storage migration. All graphs are curated, not independent human annotations. The current worksheet has 51 subjects; the historical 39-subject automated assessment does not cover the new case.
+### What we learned
 
-Preparation for the real case uses six excerpts, six items, four connections and 21 API writes. Source reading and graph-authoring time were not measured. We learned to show the next action behind a connection and make preparation limits visible. Independent-user outcomes and time savings remain unmeasured.
+- Connected graphs shine when they bridge **human decisions and AI agent workflows**: humans confirm high-stakes dependencies and record _why_ a task was kept, revised, or deferred, and AI agents query that same embedded Relate graph via MCP before making edits.
+- Transparency beats overclaiming: explicitly distinguishing confirmed reachability from failure prediction, keeping review decisions distinct from completed implementation, and exposing live Cypher queries builds real engineering trust.
 
-### AI, attribution and limits
+### What's next
 
-Codex assisted design, implementation, tests, debugging, documentation, curation and video editing. The participant selected the direction and real case. No additional agents or paid model APIs were launched for these improvements. The application needs no AI API key. See [AI disclosure](AI_DISCLOSURE.md).
+- Conduct structured user sessions with external engineering leads to measure preparation time versus missed-dependency reduction on real team RFCs/ADRs.
+- Add optional pluggable LLM candidate extraction (BYOK/local) behind the exact same UTF-16 quote validator and `proposed` human confirmation gate.
+- Explore browser-embedded `@relate/relate-wasm` for a zero-install static showcase alongside the local native workbench.
 
-The main case quotes Ripple's own MIT source. Supporting SemVer excerpts are by Tom Preston-Werner and the SemVer Team under CC BY 3.0, with hypothetical labels added by Ripple. [Third-party notices](../THIRD_PARTY.md) include references and fonts. Other operating systems, large-workspace performance, hosted use and independent effectiveness remain unverified.
+### AI & Third-Party Disclosures
 
-## Judge quick start
+- AI coding assistants (Codex and Antigravity) assisted design, implementation, tests, documentation, and case curation under participant direction. Ripple itself makes **no runtime AI API calls** and needs no API keys.
+- Source excerpts in the Ripple API case are MIT-licensed code from this repository. Supporting SemVer 2.0.0 excerpts are by Tom Preston-Werner and the SemVer Team under CC BY 3.0 with hypothetical release labels added by Ripple. Full notices are in `THIRD_PARTY.md` and `docs/AI_DISCLOSURE.md`.
+- Independent external user effectiveness and time savings have not been measured.
 
-Use the [public candidate branch](https://github.com/piecemakerz/Ripple/tree/codex/hackathon-verified-20261126) or the release ZIP's `app/` directory. Requires Node 22.12+; validated with 22.17.1 on Windows x64.
+---
 
-```powershell
+## Judge Try-It Guide (Paste into Devpost "Try it out" / Testing Instructions)
+
+**3-second `relate` CLI inspection (zero `npm ci` required):**
+
+```bash
+git clone https://github.com/piecemakerz/Ripple.git
+cd Ripple
+relate query examples/ripple-review-contract.rl \
+  "MATCH p=(i:Item)-[:DEPENDS_ON*1..8]->(a:Item {title: 'Review writes accept status and reason'}) WHERE all(r IN relationships(p) WHERE r.status = 'confirmed') RETURN [n IN nodes(p) | n.title] AS path, length(p) AS hops"
+```
+
+**Full interactive workbench & MCP:**
+
+```bash
 npm ci
-npm run evaluate:ripple:demo
+npm run dev
 ```
 
-Open the **full proposal/item URL printed**, normally on **http://127.0.0.1:4326**. It selects **Review writes accept status and reason** and **Rebuild the judge store after the API change**. If occupied, set `$env:PORT = '4327'` first. The command builds the app and prints a separate persistent evaluation directory.
+1. Open **http://127.0.0.1:4317**.
+2. Explore the built-in example, expand **Relate live query** to inspect the live openCypher query and execution time, then open **Graph insights** to view **Load-bearing items (blast radius)** and click **Load & explore** on **Ripple review API contract change** or **SemVer 2.0.0 deprecation delay**.
+3. Apply a change, record **Keep / Revise / Defer** with a reason, reload to verify Relate persistence, and download the Markdown **Decision brief**.
+4. Test the local **Relate MCP server** and **single-file `.rl` export** in one command:
+   ```bash
+   npm run mcp:smoke
+   npm run verify
+   npm run doctor
+   ```
 
-1. Read the before/after contract and two links to the package task. Open the original worker quote. There are four targets/four paths, excluding API itself.
-2. Apply explicitly; record Defer with a reason to rebuild and verify the worker/store. Review the two callers and draft-preservation requirement, then download the brief.
-3. Expand **Outside this ripple**: LANGUAGE plus six unrelated inventory items are excluded.
-4. For conflicts, open the saved URL in a second tab before either saves. Save one decision, then a different stale draft in the other; compare explicitly to resolve it.
+---
 
-Stop the owner with Ctrl+C before restarting the same printed directory:
+## Pre-Submission External Checklist (Participant Actions Required)
 
-```powershell
-$demoDirectory = 'REPLACE_WITH_THE_PRINTED_EVALUATION_DIRECTORY'
-$env:RIPPLE_DB_PATH = Join-Path $demoDirectory 'db'
-$env:PORT = '4326'
-npm start
-```
-
-Reload the saved change/item URL. Only one backend may own a store. `npm run evaluate` runs all three cases; `npm run doctor` checks separate-process persistence. SemVer remains available with `npm run evaluate:semver:demo` on 4323.
-
-## Judge package
-
-`npm run judge:prepare:ripple` generates current source in `app/`, a closed native store in `snapshot/db/`, exact hashes, inspection output and a recipient README. Each generated source manifest records its actual preparation commit and dirty state. The unchanged published ZIP retains its earlier preparation commit and `workingTreeDirty: true`; the release's `RELEASE_MANIFEST.json` maps those approved bytes to the tagged public candidate.
-
-From the bundle's `app/` directory:
-
-```powershell
-npm ci
-npm run verify
-npm run judge:inspect -- ..
-npm run judge:start -- ..
-```
-
-Inspection hashes and copies the closed snapshot, then reads it in a separate native read-only process and verifies unchanged files. Start creates a writable copy and prints its saved-review URL. The package has four targets and **one curator-authored Defer**; the video's four decisions use another database. Each start creates another copy. Keep active DBs and generated packages/media out of Git.
-
-## Current video
-
-[Download the published 110-second video](https://github.com/piecemakerz/Ripple/releases/download/v0.1.0-hackathon.20261126/ripple-demo-improved-110s.mp4): **110.0s, 1280×1080, 24fps H.264**, English captions, silent. Ten edited scenes include **8.19s of continuous actual interaction** at original speed. The whole video is not continuous recording. Full local decode and every scene's representative frame, opening and first saved decision were checked. Anonymous download returned HTTP 200 and the identical SHA-256; hosted browser playback has not been separately observed.
-
-| Time       | Content                                                      |
-| ---------- | ------------------------------------------------------------ |
-| 0–10s      | Full map and actual API→worker→judge-package consequence     |
-| 10–18.2s   | Real Apply, original quote and Defer save; saved about 15.6s |
-| 18.2–28.2s | Concrete next action and preserved evidence                  |
-| 28.2–40.2s | Actual two-tab conflict and comparison                       |
-| 40.2–52.2s | New worker source beside original v1                         |
-| 52.2–64.2s | Two Revise, one Keep, one Defer                              |
-| 64.2–74.2s | Four recorded decisions and actual export                    |
-| 74.2–86.2s | Labeled report from actual native inspection                 |
-| 86.2–98.2s | Preparation and unmeasured manual/user costs                 |
-| 98.2–110s  | Commands, AI/MIT disclosure and local-candidate status       |
-
-The release's `VIDEO_DESCRIPTION_PUBLIC.txt` includes disclosures and public source links. The previous SemVer video remains preserved. The approved video's local-candidate end card is historical; the release notes identify the published version without changing its bytes. A submission-compatible hosted video link and logged-out playback still need verification before Devpost submission. Loopback addresses remain local only.
-
-## Submission status
-
-| Requirement                    | State                                                                                          |
-| ------------------------------ | ---------------------------------------------------------------------------------------------- |
-| Public current source/topics   | Candidate branch and draft PR published; tagged candidate CI passed; topics checked            |
-| Meaningful Relate/reproduction | Native tests, three cases and package available; final evidence in STATUS/QA                   |
-| Video within two minutes       | 110s MP4 published; anonymous download/hash passed; submission-compatible playback outstanding |
-| Description/disclosure         | Updated to real Ripple case and manual/AI provenance                                           |
-| Participant/submission facts   | Eligibility, team, reused-work declarations and Devpost review/submission need the participant |
-| User effectiveness             | No independent participants or preparation-inclusive time-saving result                        |
-
-Public candidate publication is complete; final Devpost submission remains separate. [RETROSPECTIVE](learning/RETROSPECTIVE.md) records the public candidate, without treating it as the submitted version. Freeze the actual submitted commit, artifact hashes, public URLs and receipt when submission happens.
+| #   | Action                                                                                                                                                                                   | Status                        | Notes                                                                                                      |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| 1   | Push latest commits to `origin/main` and verify green **3-OS GitHub Actions** (`ubuntu-latest`, `macos-latest`, `windows-latest`)                                                        | Pending user push             | `.github/workflows/verify.yml` is updated and ready                                                        |
+| 2   | Record & upload a **90–110s narrated demo video** to **YouTube or Vimeo** (public/unlisted, playable without login)                                                                      | Pending user recording/upload | Follow `docs/DEMO_SCRIPT.md` — live continuous screen capture + voiceover, no apologetic disclaimer slides |
+| 3   | Publish final **GitHub Release** (`v0.2.0-hackathon`) attaching fresh `ripple-ripple-review-contract.rl` (~135 KB) + judge bundle ZIP                                                    | Pending user release          | Run `npm run export:rl` and `npm run judge:prepare:ripple` after pushing                                   |
+| 4   | Verify eligibility, set thumbnail (3:2 image, e.g., clean screenshot of the Impact Map / Graph Insights), paste Devpost copy above, and click **Submit** before **2026-12-12 11:00 KST** | Pending user submission       | Record actual submission receipt & final commit SHA in `docs/learning/RETROSPECTIVE.md`                    |

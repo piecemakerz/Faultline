@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   ChevronDown,
   FileText,
+  FlaskConical,
   GitBranch,
   LoaderCircle,
   Search,
@@ -22,9 +23,17 @@ import type {
   Review,
   SourceVersion,
 } from '../shared/types.js';
+import {
+  isProposedOnlyImpact,
+  proposedEdgeCount,
+  proposedOnlyImpacts,
+  resultStaleEdges,
+} from '../shared/path-signals.js';
+import { api } from './api.js';
 import { EvidenceTrail } from './EvidenceTrail.js';
 import { DecisionBrief } from './DecisionBrief.js';
 import { DecisionChoices } from './DecisionChoices.js';
+import { RelateInspector } from './RelateInspector.js';
 import { decisionCounts, decisionLabels, nextPending, reviewQueue } from './review-workflow.js';
 import { reviewDraftState, type ReviewDraft, type PathChoice } from './review-presentation.js';
 import { useSampleGuide } from './sample-guide-context.js';
@@ -62,6 +71,7 @@ export function ReviewStudio({
   onRelationships,
   onHistory,
   sources,
+  readOnlyPreview = false,
 }: {
   result: ImpactResult;
   detail: ChangeDetail | undefined;
@@ -89,6 +99,7 @@ export function ReviewStudio({
   onRelationships: () => void;
   onHistory: (id: string) => void;
   sources: SourceVersion[];
+  readOnlyPreview?: boolean;
 }) {
   const { t, locale, language } = useI18n();
   const [choice, setChoice] = useState<PathChoice>();
@@ -99,6 +110,68 @@ export function ReviewStudio({
   const [focused, setFocused] = useState(true);
   const [queueFilter, setQueueFilter] = useState('');
   const [pendingOnly, setPendingOnly] = useState(false);
+  const [whatIfEnabled, setWhatIfEnabled] = useState(false);
+  const [whatIfResult, setWhatIfResult] = useState<ImpactResult>();
+  const [whatIfLoading, setWhatIfLoading] = useState(false);
+  const [whatIfError, setWhatIfError] = useState('');
+  const [whatIfSelectedId, setWhatIfSelectedId] = useState<string>();
+  useEffect(() => {
+    setWhatIfEnabled(false);
+    setWhatIfResult(undefined);
+    setWhatIfError('');
+    setWhatIfSelectedId(undefined);
+  }, [result.target.id, detail?.change.id]);
+  useEffect(() => {
+    if (detail || !whatIfEnabled) {
+      setWhatIfResult(undefined);
+      setWhatIfLoading(false);
+      setWhatIfError('');
+      return;
+    }
+    const abort = new AbortController();
+    setWhatIfLoading(true);
+    setWhatIfError('');
+    api<ImpactResult>(
+      `/api/items/${encodeURIComponent(result.target.id)}/impact?includeProposed=true`,
+      { signal: abort.signal },
+    )
+      .then((data) => {
+        if (!abort.signal.aborted) setWhatIfResult(data);
+      })
+      .catch((error) => {
+        if (!abort.signal.aborted) {
+          setWhatIfResult(undefined);
+          setWhatIfError((error as Error).message);
+        }
+      })
+      .finally(() => {
+        if (!abort.signal.aborted) setWhatIfLoading(false);
+      });
+    return () => abort.abort();
+  }, [detail, whatIfEnabled, result.target.id]);
+  const whatIfActive = !detail && whatIfEnabled && !!whatIfResult;
+  const displayResult = whatIfActive && whatIfResult ? whatIfResult : result;
+  const confirmedIds = new Set(result.impacts.map((impact) => impact.item.id));
+  const displaySelected =
+    (whatIfActive && whatIfSelectedId
+      ? displayResult.impacts.find((impact) => impact.item.id === whatIfSelectedId)
+      : undefined) ??
+    (selected
+      ? displayResult.impacts.find((impact) => impact.item.id === selected.item.id)
+      : undefined) ??
+    selected ??
+    displayResult.impacts[0];
+  const staleEdges = resultStaleEdges(displayResult, sources);
+  const proposedOnly = proposedOnlyImpacts(displayResult);
+  const proposedLinks = proposedEdgeCount(displayResult);
+  function handleMapSelect(id: string) {
+    if (confirmedIds.has(id)) {
+      setWhatIfSelectedId(undefined);
+      onSelect(id);
+    } else {
+      setWhatIfSelectedId(id);
+    }
+  }
   const reviews = detail?.reviews ?? [];
   const review = reviews.find((entry) => entry.itemId === selected?.item.id);
   const counts = decisionCounts(result.impacts, reviews);
@@ -269,9 +342,30 @@ export function ReviewStudio({
                     ])}
                   </p>
                 </div>
-                <span className="studio-caption">
-                  {detail ? t('Preserved snapshot') : t('Confirmed dependencies')}
-                </span>
+                <div className="studio-map-tools">
+                  {!detail && (
+                    <button
+                      type="button"
+                      className={`whatif-toggle ${whatIfEnabled ? 'active' : ''}`}
+                      aria-pressed={whatIfEnabled}
+                      disabled={busy || loading || whatIfLoading}
+                      onClick={() => {
+                        setWhatIfEnabled((value) => !value);
+                        setWhatIfSelectedId(undefined);
+                      }}
+                    >
+                      <FlaskConical size={14} aria-hidden="true" />
+                      {whatIfLoading ? t('Loading What-If…') : t('What-If: include unconfirmed')}
+                    </button>
+                  )}
+                  <span className="studio-caption">
+                    {detail
+                      ? t('Preserved snapshot')
+                      : whatIfActive
+                        ? t('Confirmed + unconfirmed preview')
+                        : t('Confirmed dependencies')}
+                  </span>
+                </div>
               </div>
               <div className="studio-wave-legend">
                 <span>
@@ -280,14 +374,60 @@ export function ReviewStudio({
                 </span>
                 <span>
                   <i className="direct-dot" />
-                  {t('{0} direct', [result.impacts.filter((impact) => impact.depth === 1).length])}
+                  {t('{0} direct', [
+                    displayResult.impacts.filter(
+                      (impact) => !isProposedOnlyImpact(impact) && impact.depth === 1,
+                    ).length,
+                  ])}
                 </span>
                 <span>
                   <i className="indirect-dot" />
-                  {t('{0} indirect', [result.impacts.filter((impact) => impact.depth > 1).length])}
+                  {t('{0} indirect', [
+                    displayResult.impacts.filter(
+                      (impact) => !isProposedOnlyImpact(impact) && impact.depth > 1,
+                    ).length,
+                  ])}
                 </span>
+                {proposedOnly.length > 0 && (
+                  <span className="legend-proposed">
+                    <i className="proposed-dot" />
+                    {t('{0} unconfirmed', [proposedOnly.length])}
+                  </span>
+                )}
+                {staleEdges.length > 0 && (
+                  <span className="legend-stale">
+                    <i className="stale-dot" />
+                    {t('{0} older source {1}', [
+                      staleEdges.length,
+                      staleEdges.length === 1 ? t('link') : t('links'),
+                    ])}
+                  </span>
+                )}
               </div>
-              {result.impacts.length ? (
+              {whatIfError && (
+                <p className="whatif-banner error" role="alert">
+                  {t(whatIfError)}
+                </p>
+              )}
+              {whatIfActive && (
+                <p className="whatif-banner" role="status">
+                  {proposedOnly.length > 0 || proposedLinks > 0
+                    ? t(
+                        'What-If preview adds {0} unconfirmed {1} ({2} proposed {3}). Applying still snapshots confirmed dependencies only ({4}).',
+                        [
+                          proposedOnly.length,
+                          proposedOnly.length === 1 ? t('item') : t('items'),
+                          proposedLinks,
+                          proposedLinks === 1 ? t('link') : t('links'),
+                          result.impacts.length,
+                        ],
+                      )
+                    : t(
+                        'What-If preview is on: no unconfirmed candidates currently reach this item.',
+                      )}
+                </p>
+              )}
+              {displayResult.impacts.length ? (
                 <Suspense
                   fallback={
                     <div className="empty-state" role="status">
@@ -296,12 +436,13 @@ export function ReviewStudio({
                   }
                 >
                   <ImpactCanvas
-                    result={result}
-                    selected={selected}
+                    result={displayResult}
+                    selected={displaySelected}
                     choice={choice}
-                    onSelect={onSelect}
+                    onSelect={handleMapSelect}
                     propagation
                     disabled={busy || loading}
+                    sources={sources}
                   />
                 </Suspense>
               ) : (
@@ -337,21 +478,27 @@ export function ReviewStudio({
                   )}
                 </div>
               )}
-              {selected && (
+              {displaySelected && (
                 <div className="studio-map-selection">
                   <div>
-                    <span className="studio-caption">{t('Selected consequence')}</span>
-                    <strong>{itemTitle(selected.item, language)}</strong>
+                    <span className="studio-caption">
+                      {isProposedOnlyImpact(displaySelected)
+                        ? t('What-If unconfirmed candidate')
+                        : t('Selected consequence')}
+                    </span>
+                    <strong>{itemTitle(displaySelected.item, language)}</strong>
                     <span>
-                      {selected.paths.length}{' '}
-                      {selected.paths.length === 1 ? t('evidence path') : t('evidence paths')} ·{' '}
-                      {selected.item.owner}
+                      {displaySelected.paths.length}{' '}
+                      {displaySelected.paths.length === 1
+                        ? t('evidence path')
+                        : t('evidence paths')}{' '}
+                      · {displaySelected.item.owner}
                     </span>
                   </div>
                   <button
                     className="studio-button"
                     onClick={() => {
-                      if (detail) reviewItem(selected.item.id);
+                      if (detail) reviewItem(displaySelected.item.id);
                       else focus('preview-trail');
                     }}
                   >
@@ -362,22 +509,33 @@ export function ReviewStudio({
               )}
               <details className="studio-outside">
                 <summary>
-                  {result.limited ? t('Outside the returned results') : t('Outside this ripple')}{' '}
-                  <span>{result.excluded.length}</span>
+                  {displayResult.limited
+                    ? t('Outside the returned results')
+                    : t('Outside this ripple')}{' '}
+                  <span>{displayResult.excluded.length}</span>
                 </summary>
                 <p>
-                  {result.limited
+                  {displayResult.limited
                     ? t('Traversal is limited. No conclusion about excluded items.')
-                    : t('No confirmed dependency path was found to the changed item.')}
+                    : whatIfActive
+                      ? t('No confirmed or proposed dependency path was found to the changed item.')
+                      : t('No confirmed dependency path was found to the changed item.')}
                 </p>
                 <ul>
-                  {result.excluded.map((item) => (
+                  {displayResult.excluded.map((item) => (
                     <li key={item.id}>
                       {itemTitle(item, language)} <small>({item.id})</small>
                     </li>
                   ))}
                 </ul>
               </details>
+              <RelateInspector
+                targetId={result.target.id}
+                selectedId={displaySelected?.item.id}
+                applied={!!detail}
+                includeProposed={whatIfActive}
+                onEvidence={onEvidence}
+              />
             </section>
             <aside
               id="sample-apply"
@@ -455,17 +613,19 @@ export function ReviewStudio({
                 </small>
               </div>
             </aside>
-            {!detail && selected && (
+            {!detail && displaySelected && (
               <div id="preview-trail" className="studio-preview-trail" tabIndex={-1}>
                 <div id="sample-impact-trail" tabIndex={-1}>
                   <EvidenceTrail
-                    result={result}
-                    selected={selected}
+                    result={displayResult}
+                    selected={displaySelected}
                     choice={choice}
                     onPath={setChoice}
                     onEvidence={onEvidence}
                     after={proposal?.after ?? ''}
                     applied={false}
+                    sources={sources}
+                    onRelationships={onRelationships}
                   />
                 </div>
               </div>
@@ -614,6 +774,7 @@ export function ReviewStudio({
                           onSelect={onSelect}
                           propagation
                           disabled={busy || loading}
+                          sources={sources}
                         />
                       </Suspense>
                     </details>
@@ -658,7 +819,7 @@ export function ReviewStudio({
                   </p>
                   <DecisionChoices
                     value={draft.status}
-                    disabled={busy || loading}
+                    disabled={readOnlyPreview || busy || loading}
                     describedBy="decision-target"
                     onChange={(status) => onDraft({ status })}
                   />
@@ -685,7 +846,7 @@ export function ReviewStudio({
                     maxLength={4000}
                     rows={5}
                     value={draft.reason}
-                    disabled={busy || loading}
+                    disabled={readOnlyPreview || busy || loading}
                     onChange={(event) => onDraft({ reason: event.target.value })}
                     placeholder={t('Explain the action and its reason…')}
                   />
@@ -770,10 +931,19 @@ export function ReviewStudio({
                       <small>{t(failure)}</small>
                     </div>
                   )}
+                  {readOnlyPreview && (
+                    <p className="helper">
+                      {t(
+                        'Read-only static preview. Run Ripple locally (npm ci && npm run dev) to apply changes and save new decisions.',
+                      )}
+                    </p>
+                  )}
                   <div className="studio-save-actions">
                     <button
                       className="studio-button primary"
-                      disabled={busy || loading || !!conflict || !draftState.canSave}
+                      disabled={
+                        readOnlyPreview || busy || loading || !!conflict || !draftState.canSave
+                      }
                       onClick={() => void save(true)}
                     >
                       {busy ? (
@@ -789,7 +959,9 @@ export function ReviewStudio({
                     </button>
                     <button
                       className="studio-link"
-                      disabled={busy || loading || !!conflict || !draftState.canSave}
+                      disabled={
+                        readOnlyPreview || busy || loading || !!conflict || !draftState.canSave
+                      }
                       onClick={() => void save(false)}
                     >
                       {t('Save without moving')}

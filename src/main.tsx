@@ -11,6 +11,7 @@ import './language.css';
 import './first-look.css';
 import './ripple-map.css';
 import './first-use.css';
+import './insights.css';
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <LanguageProvider>

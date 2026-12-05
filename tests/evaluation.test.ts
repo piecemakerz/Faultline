@@ -9,8 +9,13 @@ import { caseNames, evaluationCase, loadCase, validateCase } from '../scripts/ev
 import { parseEvaluationArgs } from '../scripts/evaluation/cli.js';
 import { openApi } from '../scripts/evaluation/http.js';
 import { prepareCase } from '../scripts/evaluation/prepare.js';
-import { scoreImpact } from '../scripts/evaluation/score.js';
-import { runEvaluation, runPhase } from '../scripts/evaluation/run.js';
+import {
+  buildBaselineSuiteComparison,
+  compareCaseBaselines,
+  scoreImpact,
+  tokenizeKeywords,
+} from '../scripts/evaluation/score.js';
+import { runEvaluation, runInventorySampleBaseline, runPhase } from '../scripts/evaluation/run.js';
 
 for (const name of caseNames)
   test(`${name}: HTTP ingestion, golden paths, one review per item and separate-process restoration`, () => {
@@ -187,4 +192,58 @@ test('evaluation scorer fails on false positives, omissions, wrong paths, eviden
   } finally {
     await api.close();
   }
+});
+
+test('baseline comparison contrasts Relate confirmed paths against keyword and same-owner baselines across all 4 cases', () => {
+  assert.deepEqual(tokenizeKeywords('Review writes accept status and reason'), [
+    'accept',
+    'reason',
+    'review',
+    'status',
+    'writes',
+  ]);
+  const inventory = runInventorySampleBaseline();
+  assert.equal(inventory.primary.relateConfirmed.precision, 1);
+  assert.equal(inventory.primary.relateConfirmed.recall, 1);
+  assert.deepEqual(inventory.primary.keywordSearch.falsePositives, ['T3']);
+  assert.equal(inventory.primary.keywordSearch.precision, 0.8);
+  assert.equal(inventory.primary.keywordSearch.recall, 1);
+  assert.equal(inventory.primary.distinctOwners, 3);
+  assert.equal(inventory.primary.sameOwner.recall, 0.25);
+  assert.deepEqual(inventory.primary.sameOwner.falseNegatives, ['D2', 'T1', 'T2']);
+
+  const curated = caseNames.map((name) => {
+    const { fixture } = loadCase(name);
+    const relateByTarget = Object.fromEntries(
+      fixture.queries.map((q) => [q.target, [...new Set(q.paths.map((p) => p[0]))].sort()]),
+    );
+    return compareCaseBaselines(name, fixture, relateByTarget);
+  });
+  const rippleCase = curated.find((entry) => entry.caseKey === 'ripple-review-contract')!;
+  assert.deepEqual(rippleCase.primary.keywordSearch.falseNegatives, ['BUNDLE', 'RECOVERY']);
+  assert.deepEqual(rippleCase.primary.keywordSearch.falsePositives, ['LANGUAGE']);
+  assert.deepEqual(rippleCase.primary.sameOwner.falsePositives, ['LANGUAGE']);
+  assert.equal(rippleCase.primary.distinctOwners, 1);
+
+  const semverCase = curated.find((entry) => entry.caseKey === 'semver-deprecation')!;
+  assert.deepEqual(semverCase.primary.keywordSearch.falseNegatives, ['CORE_RESET', 'PATCH_RESET']);
+  assert.deepEqual(semverCase.primary.keywordSearch.falsePositives, [
+    'METADATA',
+    'PROPOSED',
+    'REJECTED',
+  ]);
+
+  const suite = buildBaselineSuiteComparison([inventory, ...curated]);
+  assert.equal(suite.aggregate.relateConfirmed.precision, 1);
+  assert.equal(suite.aggregate.relateConfirmed.recall, 1);
+  assert.equal(suite.aggregate.relateConfirmed.f1, 1);
+  assert.equal(suite.aggregate.relateConfirmed.exactMatches, 4);
+  assert.equal(suite.aggregate.keywordSearch.falseNegatives, 7);
+  assert.equal(suite.aggregate.keywordSearch.falsePositives, 6);
+  assert.equal(suite.aggregate.keywordSearch.exactMatches, 0);
+  assert.equal(suite.aggregate.sameOwner.falseNegatives, 3);
+  assert.equal(suite.aggregate.sameOwner.falsePositives, 7);
+  assert.equal(suite.aggregate.sameOwner.exactMatches, 0);
+  assert.ok(suite.markdownTable.some((line) => line.includes('Micro-average (4 cases)')));
+  assert.match(suite.scopeNote, /Not an independent human user study/);
 });

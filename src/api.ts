@@ -1,4 +1,7 @@
+import { isStaticPreview, staticApi } from './static-preview.js';
+
 export async function api<T>(url: string, init?: RequestInit): Promise<T> {
+  if (isStaticPreview()) return staticApi<T>(url, init);
   const response = await fetch(url, {
     ...init,
     headers: { 'Content-Type': 'application/json', ...init?.headers },

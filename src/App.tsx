@@ -14,7 +14,9 @@ import type {
   SourceVersion,
 } from '../shared/types.js';
 import { api, ApiError } from './api.js';
+import { getCachedQuickCases, isStaticPreview } from './static-preview.js';
 import { Documents } from './Documents.js';
+import { GraphInsights } from './GraphInsights.js';
 import { History } from './History.js';
 import { ChangePicker } from './ChangePicker.js';
 import { ReviewStudio, type StudioStage } from './ReviewStudio.js';
@@ -116,6 +118,7 @@ function EvidenceDialog({
 
 export function App() {
   const { t, language } = useI18n();
+  const staticPreview = isStaticPreview();
   const [workspace, setWorkspace] = useState<Workspace>();
   const [result, setResult] = useState<ImpactResult>();
   const [detail, setDetail] = useState<ChangeDetail>();
@@ -179,7 +182,11 @@ export function App() {
           setSelection(entry.selection);
           setSelectedId(entry.itemId);
           setEntryNotice(entry.warning);
-          if (!entry.selection.startsWith('proposal:')) setStage('review');
+          const hasExplicitQuery =
+            new URLSearchParams(window.location.search).has('change') ||
+            new URLSearchParams(window.location.search).has('item');
+          if (!entry.selection.startsWith('proposal:') && (!staticPreview || hasExplicitQuery))
+            setStage('review');
           initialized.current = true;
         }
         setError('');
@@ -447,8 +454,50 @@ export function App() {
         {t('Skip to workspace')}
       </a>
       <div className="main-shell">
+        {staticPreview && (
+          <div className="static-preview-banner" role="region" aria-label={t('Static preview')}>
+            <div className="static-preview-copy">
+              <strong>
+                {t(
+                  'Read-only static preview generated from native Relate 1.0.1 · Run locally for edits & MCP',
+                )}
+              </strong>
+              <a
+                href="https://github.com/piecemakerz/Ripple"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t('GitHub repository')}
+              </a>
+            </div>
+            {getCachedQuickCases().length > 0 && (
+              <div
+                className="static-preview-cases"
+                role="group"
+                aria-label={t('Switch preview case')}
+              >
+                {getCachedQuickCases().map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={view === 'review' && selection === item.selection}
+                    onClick={() => {
+                      setSelection(item.selection);
+                      if (item.itemId) setSelectedId(item.itemId);
+                      setStage('explore');
+                      showView('review');
+                      setNotice('');
+                    }}
+                  >
+                    {t(item.label)}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
         <header className="topbar">
-          <a href="/" className="brand">
+          <a href={import.meta.env.BASE_URL} className="brand">
             <span className="brand-symbol" aria-hidden="true">
               <i />
               <i />
@@ -479,11 +528,18 @@ export function App() {
             >
               {t('History')}
             </button>
+            <button
+              disabled={busy}
+              aria-pressed={view === 'insights'}
+              onClick={() => showView('insights')}
+            >
+              {t('Graph insights')}
+            </button>
           </nav>
           <LanguageSelector />
           <span className="local-status">
             <span className="small-dot" />
-            {t('Local workspace')}
+            {staticPreview ? t('Static preview (read-only)') : t('Local workspace')}
           </span>
         </header>
         <main id="main-content" tabIndex={-1}>
@@ -523,7 +579,11 @@ export function App() {
             {workspace && (
               <div
                 className="sample-general-guide"
-                hidden={view === 'documents' || (view === 'review' && stage === 'review')}
+                hidden={
+                  view === 'documents' ||
+                  view === 'insights' ||
+                  (view === 'review' && stage === 'review')
+                }
               >
                 <WorkflowGuide
                   workspace={workspace}
@@ -544,6 +604,40 @@ export function App() {
                         : stage
                   }
                   onNavigate={openWorkflow}
+                />
+              </div>
+            )}
+            {workspace && (
+              <div hidden={view !== 'insights'}>
+                <GraphInsights
+                  active={view === 'insights'}
+                  refreshToken={detail ?? workspace}
+                  onOpenProposal={(proposalId, itemId) => {
+                    setSelection(`proposal:${proposalId}`);
+                    if (itemId) setSelectedId(itemId);
+                    requestId.current = crypto.randomUUID();
+                    setStage('explore');
+                    showView('review');
+                    setNotice('');
+                  }}
+                  onReviewDocuments={() => {
+                    setDocumentPanel('relationships');
+                    showView('documents');
+                  }}
+                  onCaseLoaded={async (loaded) => {
+                    const latest = await api<Workspace>('/api/workspace');
+                    setWorkspace(latest);
+                    setSelection(`proposal:${loaded.proposal.id}`);
+                    setSelectedId(loaded.selectedItemId);
+                    requestId.current = crypto.randomUUID();
+                    setStage('explore');
+                    showView('review');
+                    setNotice(
+                      loaded.alreadyLoaded
+                        ? 'Curated case already present in this workspace. Opened its impact preview.'
+                        : 'Curated case loaded into Relate. Explore its paths and original evidence.',
+                    );
+                  }}
                 />
               </div>
             )}
@@ -683,17 +777,20 @@ export function App() {
                       (impact) => !!drafts[`${detail?.change.id}:${impact.item.id}`],
                     ).length
                   }
-                  applyDisabled={!canApplyPreview(workspace, result, selection)}
+                  applyDisabled={staticPreview || !canApplyPreview(workspace, result, selection)}
                   applyLabel={
-                    current?.body === proposal?.after
-                      ? 'Update already applied'
-                      : proposal?.expectedRevision !== undefined &&
-                          proposal.expectedRevision !== current?.revision
-                        ? 'Outdated proposal'
-                        : busy
-                          ? 'Applying change…'
-                          : 'Apply & start review'
+                    staticPreview
+                      ? 'Read-only static preview'
+                      : current?.body === proposal?.after
+                        ? 'Update already applied'
+                        : proposal?.expectedRevision !== undefined &&
+                            proposal.expectedRevision !== current?.revision
+                          ? 'Outdated proposal'
+                          : busy
+                            ? 'Applying change…'
+                            : 'Apply & start review'
                   }
+                  readOnlyPreview={staticPreview}
                   changePicker={
                     <ChangePicker
                       key={workspace.changePage.entries[0]?.id ?? 'empty'}

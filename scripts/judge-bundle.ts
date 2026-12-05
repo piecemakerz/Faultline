@@ -178,6 +178,7 @@ export function copyJudgeSource(root: string, destination: string) {
     'scripts',
     'tests',
     'evaluation',
+    'examples',
   ])
     copyTree(resolve(root, path), join(destination, path));
   return inventory(destination);

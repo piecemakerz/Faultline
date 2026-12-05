@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-pages/
 .env
 .env.*
 !.env.example
@@ -9,4 +10,5 @@ coverage/
 test-results/
 playwright-report/
 *.rl
+!examples/ripple-review-contract.rl
 *.rl.lock

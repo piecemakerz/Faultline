@@ -1,5 +1,40 @@
 # Ripple 의사결정 기록
 
+## D25 Track A 공개 반영: main 푸시·3-OS CI·GitHub Pages·v0.2.0-hackathon 릴리스 — 2026-12-05
+
+- **사용자 결정:** 2026-12-05 Track C(C-1~C-4) 로컬 검증 완료 후 [HANDOFF_2026-12-04.md](../HANDOFF_2026-12-04.md) Track A의 공개 실행(`git commit`/`git push`, 3-OS GitHub Actions 확인, GitHub Pages 배포 및 저장소 `homepage` 연결, `.rl` + 심사용 번들 ZIP 생성 및 `v0.2.0-hackathon` 공개 릴리스)을 명시적으로 승인했다.
+- **근거:** 로컬 `npm run verify` 105/105, `doctor`, `evaluate`, `mcp:smoke`, `build:pages`와 데스크톱/390px 브라우저 검증이 통과했으나 원격 `origin/main`은 D23 이전 `961ddc1`에 머물러 있어 macOS/Linux 깨끗한 `npm ci` 실증과 무설치 GitHub Pages 접속이 미확인 상태다.
+- **비교한 대안:** 별도 브랜치/초안 PR로만 올리는 대안은 GitHub Pages(`main` 푸시 트리거)와 기본 브랜치 심사자 클론 경로를 지연시키므로, 기존 `v0.1.0-hackathon.20261126` 태그는 그대로 보존한 채 `main`에 깔끔히 반영하고 새 릴리스 태그(`v0.2.0-hackathon`)를 발행한다.
+- **기대 결과·비용·경계:** `ubuntu-latest`·`macos-latest`·`windows-latest` 3-OS CI 전체 통과와 무설치 GitHub Pages 프리뷰(`https://piecemakerz.github.io/Ripple/`) 및 `v0.2.0-hackathon` 첨부 파일(단일 `.rl` + 심사용 ZIP + SHA-256)의 비인증 HTTP 200 다운로드를 검증한다. 활성 사용자 DB·`.env`·`dist/`·`dist-pages/`·`.runtime/`은 커밋하지 않으며, 실패 OS가 나오면 즉시 수정·재푸시한다. Track B(YouTube/Vimeo 내레이션 영상·Devpost 최종 접수) 및 독립 인간 사용자 검증은 별도로 남는다.
+- **재검토 조건:** 3-OS CI 또는 Pages 배포에서 OS별/경로별 오류가 발견되면 원인을 수정해 통과시킨 뒤 그 정확한 커밋에 `v0.2.0-hackathon` 태그를 고정한다.
+
+## D24 경쟁작 대조 기반 차별화 4건(Track C) 실행 확정 — 2026-12-04
+
+- **사용자 결정:** 2026-12-04 `topic:relate` 상위권 경쟁작 대조에서 도출한 4개 차별화 항목(**C-1 기준선 정량 대조 · C-2 읽기 전용 정적 샘플 `.rl` 동봉 · C-3 경로 구버전 원문 배지 및 What-If 미확정 후보 미리보기 · C-4 GitHub Pages 무설치 읽기 전용 프리뷰**)을 모두 진행하는 방향으로 확정. 실제 구현은 신규 세션에서 [HANDOFF_2026-12-04.md](../HANDOFF_2026-12-04.md) Track C를 따라 순차 실행한다.
+- **근거:** 최근 `relate-neo4j-hackathon` 저장소 50개 중 24개(48%)가 클릭 즉시 열리는 `homepage` 라이브 데모를 제공하고, 상위권 경쟁작 다수(`Groundwork`, `Load-Bearing`, `Nigerian Evidence Graph`, `Dropnet`, `Rakiza`)가 기준선 대조 수치, 저장소 내 고정 `.rl` 파일, 경로 신뢰도/What-If 시뮬레이션을 강점으로 제시하고 있다. _(공개 README·메타데이터 관찰 기준이며 경쟁작 실행·점수는 미검증.)_
+- **비교한 대안 및 배제 범위:** 런타임 LLM 추출 API, 수만 건 대량 합성/스크래핑 데이터, 영향 계산에 벡터/유사도 검색 결합, 3D/P2P/모바일 확장은 Ripple의 무키 재현성·UTF-16 원문 검증·확정 구조 전용 불변 조건과 충돌하거나 마감 전 리스크가 커서 명시적으로 배제한다.
+- **예외 경계 및 기대 결과·비용:** C-2에서 동봉할 `examples/ripple-review-contract.rl`(약 135 KB)은 활성 사용자 DB가 아닌 **읽기 전용 고정 예제 아티팩트**로 한정하고 SHA-256 불변성 검증을 자동화한다. C-3의 What-If 토글은 읽기 전용 미리보기에만 적용하며 `Apply`는 확정 간선 전용 계약을 유지한다. C-4는 기존 Node/Express 백엔드를 변경하지 않는 별도 정적 프리뷰 빌드(`dist-pages/`)를 우선안으로 채택한다. 구현·테스트·배포 공수가 들며, 마감(12/12 11:00 KST) 전 Track A(푸시·3-OS CI·릴리스)와 Track B(영상·Devpost 제출) 일정을 침범해서는 안 된다.
+- **불확실성과 재검토 조건:** C-4에서 `@relate/relate-wasm` 도입 시 번들/호환성/락파일 변경 부담이 크면 즉시 무의존성 정적 스냅샷 프리뷰(우선안)로 확정한다. 마감 3일 전까지 Track C가 끝나지 않으면 완료된 항목(C-1~C-3)까지만 반영하고 Track A/B 제출로 전환한다.
+
+### D24 실행 후 관측 — 2026-12-05
+
+신규 npm 패키지·락파일 변경·유료 API 키 없이 Track C 4건(C-1~C-4)을 모두 구현했다. C-4는 계획한 우선안(네이티브 Relate 1.0.1에서 4개 사례 전체 결과를 추출한 무의존성 정적 읽기 전용 번들 `dist-pages/` + `.github/workflows/pages.yml`)으로 확정해 번들 크기·WASM 호환성 리스크 없이 깔끔하게 완료했다. 최종 `npm run verify` **105/105**, `doctor`, `evaluate`, `mcp:smoke`, `build:pages` 및 격리 라이브(4373)·`/Ripple/` 정적 프리뷰(4374) 실제 브라우저 데스크톱/390px 시각 확인(초기 390px 한국어 `구버전 원문` 노드 제목 잘림 발견·수정 후 재확인 포함)을 통과했다. 원격 커밋·푸시·3-OS CI·GitHub Pages 배포·릴리스·영상·Devpost 최종 접수는 외부 공개 절차로 사용자 승인 대기 중이다.
+
+## D23 수상 경쟁력 보강: Relate MCP·그래프 분석·입력 마찰 해소·교차 OS CI — 2026-12-04
+
+- **사용자 결정:** 현재 상태의 수상 가능성을 종합 분석하고 부족·누락 항목을 도출한 뒤 실제 프로젝트에 반영해 달라는 요청. 외부 게시(git push, GitHub Release, YouTube 업로드, Devpost 최종 제출)는 사용자 확인 단계로 분리한다.
+- **근거:** 2026-12-04 기준 공개 GitHub `topic:relate` 저장소가 297개 이상 확인되었고 상위 3팀만 수상한다. 현재 Ripple은 테스트(91/91)·데이터 무결성·UI 완성도가 강점이지만, (1) 주최 측 핵심 테마인 AI 에이전트 연동(MCP)이 없고, (2) 30점 배점인 Relate 활용이 단일 하위 탐색 쿼리 1개와 접힌 footer에만 머물러 있으며 `.rl` 단일 파일 내보내기가 없고, (3) 21회 수동 복사·붙여넣기 입력 부담(R2)이 크며, (4) CI와 실행 안내가 Windows x64에만 한정돼 macOS/Linux 심사자 재현 증거가 없고, (5) 무음 슬라이드 영상과 방어적 어조의 README/제출문이 제품 가치를 가린다.
+- **비교한 대안:**
+  - _유료 LLM API 기반 자동 추출 추가:_ 심사자가 API 키를 준비해야 하며 환각·비용·평가 문제가 생겨 로컬 무키 재현 강점을 훼손하므로 채택하지 않는다.
+  - _WASM 브라우저 전용 재작성:_ 마감 7일 전 백엔드·트랜잭션·테스트 전체를 이식하는 위험이 크므로 보류하고, 로컬 무키 재현·단일 `.rl` 파일·MCP로 심사 마찰을 줄인다.
+  - _선택안(기존 불변 조건 유지 + 무의존성 보강):_ (a) 표준 stdio JSON-RPC 2.0 로컬 Relate MCP 서버(읽기 전용 `.rl`/디렉터리 모드 + 라이브 HTTP API 모드), (b) Relate 실시간 Cypher 텔레메트리·상위 의존 추적·워크스페이스 폭발 반경(Blast Radius) 및 구버전 원문 레이더·단일 `.rl` 내보내기, (c) 원문 드래그 1클릭 인용 + 결정적 Markdown/ADR 후보 스캐너(항상 `proposed`로 저장, 사람 확정 유지) + 앱 내 큐레이션 사례 로더, (d) Windows/macOS/Linux 3-OS CI 매트릭스 및 심사자 중심 README/Devpost 제출 키트·내레이션 영상 대본.
+- **기대 결과와 비용:** 새 npm 의존성·유료 API 키 없이 Relate 활용(30점), 완성도(25점), 유용성(20점), 문서·재현성(15점), 창의성(10점) 전 영역의 약점을 줄인다. 기존 91개 테스트, `downstream -[:DEPENDS_ON]-> upstream`, UTF-16 원문 검증, 단일 쓰기 소유자, EN/KO 카탈로그 일치를 모두 유지한다. 구현·테스트·문서 정비 비용이 들며, 독립 인간 사용자 검증·YouTube 영상 업로드·Devpost 최종 접수는 여전히 별도 과제다.
+- **불확실성과 재검토 조건:** 결정적 Markdown 스캐너는 규격화된 문서·명시적 의존 표현에서 잘 작동하지만 임의의 비정형 산문 전체를 대체하지 못하므로 항상 검토 가능한 초안으로만 제시한다. 새 테스트·`verify`·`doctor`·`mcp:smoke`·실제 화면 확인에서 회귀가 나거나 기존 불변 조건을 해치면 즉시 롤백·축소한다.
+
+### D23 실행 후 관측 — 2026-12-04
+
+새 npm 의존성·유료 API 키 없이 로컬 Relate MCP 서버(7개 도구, read-only `.rl` 및 라이브 HTTP 모드), Relate 실시간 Cypher 텔레메트리·상위 의존 탐색·폭발 반경/구버전 원문 레이더·앱 내 큐레이션 사례 로더·단일 파일 `.rl` 내보내기(135,168 bytes), 원문 드래그 1클릭 인용, 결정적 Markdown 초안 스캐너, 3-OS CI 워크플로, 심사자 중심 README 및 Devpost 제출 키트·95초 영상 대본을 구현했다. 이어진 재검토에서 `loadCuratedCase` 용량 사전 검사, 적용 완료 변경의 실시간 질의 안내, MCP 분할 헤더 버퍼링, MCP `cwd` 안내 4건을 보완하고 [신규 세션 인수인계 문서](../HANDOFF_2026-12-04.md)를 작성했다. 최종 `npm run verify` **100/100**, `doctor`, `evaluate`, `mcp:smoke`와 격리 `.rl` 서버 대상 실제 Chrome 데스크톱/390px 확인을 통과했다. 로컬 `npm run reproduce`는 호스트 npm 캐시 오류로 미통과 처리했으며, 원격 3-OS CI 실행(push 필요), YouTube/Vimeo 내레이션 영상 업로드, 최종 GitHub 릴리스, Devpost 접수 및 독립 인간 효용 관측은 여전히 미완료다.
+
 ## D22 검증 후보를 main에 병합 — 2026-12-04 (사후 실행 기록)
 
 - **사용자 결정:** 공개 초안 PR #1의 main 병합을 요청했다. 이전 D21의 “병합은 별도” 경계를 이 요청이 갱신했다.
