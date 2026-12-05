@@ -19,9 +19,11 @@ Copy-ready text for the [Relate by Neo4j Hackathon](https://relate.devpost.com/)
 
 `relate`, `neo4j`, `cypher`, `mcp`, `typescript`, `react`, `vite`, `nodejs`, `express`, `react-flow`
 
-### GitHub Repository URL
+### GitHub Repository URL & Live Preview
 
-`https://github.com/piecemakerz/Ripple` (Public, tagged with `relate`, `relate-neo4j-hackathon`, `relate-hackathon`, MIT License)
+- **Repository:** `https://github.com/piecemakerz/Ripple` (Public, tagged with `relate`, `relate-neo4j-hackathon`, `relate-hackathon`, MIT License)
+- **Live Zero-Install Static Preview (GitHub Pages):** `https://piecemakerz.github.io/Ripple/`
+- **Verified Hackathon Release (`v0.2.0-hackathon`):** `https://github.com/piecemakerz/Ripple/releases/tag/v0.2.0-hackathon` (pinned to 3-OS CI commit `c4f82259b1cea8bcf8712a63ffec9e7d2af3dac7` with portable `.rl` files + judge bundle ZIP + SHA-256 checksums)
 
 ---
 
@@ -89,6 +91,10 @@ Ripple is a local change-impact workbench and **Model Context Protocol (MCP)** c
 
 ## Judge Try-It Guide (Paste into Devpost "Try it out" / Testing Instructions)
 
+**0-install browser preview (1 click):**
+
+Open **https://piecemakerz.github.io/Ripple/** to explore all 4 native-Relate-generated cases (applied Ripple API change with saved `Defer` & downloadable Decision Brief, SemVer 2.0.0 7-path convergence + What-If toggle, Storage owner `Older source` badges + UTF-16 source highlights, and the EN/KO inventory example).
+
 **3-second `relate` CLI inspection (zero `npm ci` required):**
 
 ```bash
@@ -119,9 +125,10 @@ npm run dev
 
 ## Pre-Submission External Checklist (Participant Actions Required)
 
-| #   | Action                                                                                                                                                                                   | Status                        | Notes                                                                                                      |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| 1   | Push latest commits to `origin/main` and verify green **3-OS GitHub Actions** (`ubuntu-latest`, `macos-latest`, `windows-latest`)                                                        | Pending user push             | `.github/workflows/verify.yml` is updated and ready                                                        |
-| 2   | Record & upload a **90–110s narrated demo video** to **YouTube or Vimeo** (public/unlisted, playable without login)                                                                      | Pending user recording/upload | Follow `docs/DEMO_SCRIPT.md` — live continuous screen capture + voiceover, no apologetic disclaimer slides |
-| 3   | Publish final **GitHub Release** (`v0.2.0-hackathon`) attaching fresh `ripple-ripple-review-contract.rl` (~135 KB) + judge bundle ZIP                                                    | Pending user release          | Run `npm run export:rl` and `npm run judge:prepare:ripple` after pushing                                   |
-| 4   | Verify eligibility, set thumbnail (3:2 image, e.g., clean screenshot of the Impact Map / Graph Insights), paste Devpost copy above, and click **Submit** before **2026-12-12 11:00 KST** | Pending user submission       | Record actual submission receipt & final commit SHA in `docs/learning/RETROSPECTIVE.md`                    |
+| #   | Action                                                                                                                                                                                   | Status                        | Notes                                                                                                                                                           |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Push latest commits to `origin/main` and verify green **3-OS GitHub Actions** (`ubuntu-latest`, `macos-latest`, `windows-latest`)                                                        | **Done (2026-12-05)**         | Commit `c4f8225` passed [Run #47466169139](https://github.com/piecemakerz/Ripple/actions/runs/47466169139) on all 3 OSes                                        |
+| 2   | Deploy zero-install **GitHub Pages** preview & set repository `homepage`                                                                                                                 | **Done (2026-12-05)**         | Live at https://piecemakerz.github.io/Ripple/ ([Run #47466303471](https://github.com/piecemakerz/Ripple/actions/runs/47466303471)); browser verified (0 errors) |
+| 3   | Publish final **GitHub Release** (`v0.2.0-hackathon`) attaching `.rl` stores + judge bundle ZIP + `SHA256SUMS.txt`                                                                       | **Done (2026-12-05)**         | [v0.2.0-hackathon](https://github.com/piecemakerz/Ripple/releases/tag/v0.2.0-hackathon) — all 4 attachments passed anonymous HTTP 200 + SHA-256 check           |
+| 4   | Record & upload a **90–110s narrated demo video** to **YouTube or Vimeo** (public/unlisted, playable without login)                                                                      | Pending user recording/upload | Follow `docs/DEMO_SCRIPT.md` — live continuous screen capture + voiceover                                                                                       |
+| 5   | Verify eligibility, set thumbnail (3:2 image, e.g., clean screenshot of the Impact Map / Graph Insights), paste Devpost copy above, and click **Submit** before **2026-12-12 11:00 KST** | Pending user submission       | Record actual submission receipt & final commit SHA in `docs/learning/RETROSPECTIVE.md`                                                                         |

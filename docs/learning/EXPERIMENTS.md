@@ -9,7 +9,14 @@
   3. **GitHub Pages & 저장소 `homepage`:** `.github/workflows/pages.yml`이 성공하고 `https://piecemakerz.github.io/Ripple/`이 저장소 `homepage`로 설정되며, 실제 비로그인 브라우저에서 HTTP 200·콘솔 오류 0건·사례 전환·What-If·UTF-16 원문 하이라이트가 정상 동작할 것.
   4. **`v0.2.0-hackathon` 릴리스 & 비인증 다운로드:** 3-OS 통과 커밋 기준으로 저장소 외부에 생성한 `.rl` 파일들 + 심사용 번들 ZIP(`judge:prepare:ripple` + `judge:inspect` 통과) + SHA-256 체크섬을 첨부하고, 로그아웃/무인증 HTTP 200 다운로드와 SHA-256 일치를 확인할 것.
 - **한계 구분:** 공개 배포·CI·무인증 다운로드 통과는 재현성 증거이며, YouTube 영상 업로드, Devpost 최종 접수, 독립 인간 사용자 효용이나 수상 결과를 대체하지 않는다.
-- **상태:** 실행 중 (관측 결과는 완료 후 하단에 추가).
+- **상태:** 완료 (2026-12-05).
+
+### X25 관측 결과 — 2026-12-05
+
+- **커밋·푸시 및 3-OS CI:** `c4f82259b1cea8bcf8712a63ffec9e7d2af3dac7`을 `origin/main`에 푸시했고, [Verify Ripple #47466169139](https://github.com/piecemakerz/Ripple/actions/runs/47466169139)에서 `ubuntu-latest`, `macos-latest`, `windows-latest` 3개 OS 전부 `npm ci`, `verify`(105/105), `doctor`, `evaluate`, `mcp:smoke` 통과. `npm run ci:status`도 `workingTreeDirty: false`, `state: "passed"`를 반환했다.
+- **GitHub Pages & 공개 브라우저 검증:** 최초 실행(#47466169259)은 `has_pages: false`로 `actions/configure-pages@v5`에서 실패(솔직히 기록). 저장소 Pages(`build_type: workflow`)를 활성화하고 재실행한 [#47466303471](https://github.com/piecemakerz/Ripple/actions/runs/47466303471)이 성공했으며, 저장소 `homepage`를 https://piecemakerz.github.io/Ripple/ 로 설정했다. 실제 비로그인 브라우저(`1280×900`)에서 콘솔 오류 0건, HTTP 4xx/5xx 0건, 4개 사례 전환, SemVer What-If(`IN ['confirmed', 'proposed']`), Storage owner 구버전 원문 배지·UTF-16 하이라이트 모달, 한국어 UI를 확인했다.
+- **`v0.2.0-hackathon` 릴리스 & 무인증 다운로드:** 클린 `c4f8225` 기준 `.rl` 2종(`ripple-ripple-review-contract.rl` 135,168 B, `ripple-semver-deprecation.rl` 163,840 B), `ripple-judge-bundle-v0.2.0-hackathon.zip`(17,558,959 B, `judge:inspect` 통과), `SHA256SUMS.txt`(301 B)를 첨부해 [v0.2.0-hackathon](https://github.com/piecemakerz/Ripple/releases/tag/v0.2.0-hackathon)을 발행했고, 4개 모두 무인증 HTTP 200 다운로드 및 SHA-256 일치를 확인했다.
+- **남은 항목:** Track B(95초 내레이션 영상 녹화·업로드, 3:2 썸네일, Devpost 제출, `RETROSPECTIVE.md` 동결) 및 독립 인간 사용자 관찰(X05–X09).
 
 ## X24 Track C 확정 4건 사전 검증 계획 — 2026-12-04
 

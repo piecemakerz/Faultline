@@ -1,5 +1,18 @@
 # Current status
 
+## Track A public delivery, 3-OS CI, GitHub Pages & `v0.2.0-hackathon` release — 2026-12-05 KST
+
+Completed user-approved D25/X25 Track A on `origin/main` commit `c4f82259b1cea8bcf8712a63ffec9e7d2af3dac7`:
+
+- **3-OS GitHub Actions (`Verify Ripple`):** [Run #47466169139](https://github.com/piecemakerz/Ripple/actions/runs/47466169139) passed on **`ubuntu-latest`, `macos-latest`, and `windows-latest`** (clean `npm ci`, `npm run verify` 105/105, `npm run doctor`, `npm run evaluate`, `npm run mcp:smoke`). `npm run ci:status` confirmed `state: "passed"`, `workingTreeDirty: false`.
+- **GitHub Pages live preview & `homepage`:** Enabled `build_type: workflow` (`https_enforced: true`), passed [Deploy Static Preview #47466303471](https://github.com/piecemakerz/Ripple/actions/runs/47466303471), and set repository `homepage` to **https://piecemakerz.github.io/Ripple/**. Live public browser check (`1280×900`) verified 0 console errors, 0 HTTP 4xx/5xx across all assets (`static-demo.json`, CSS/JS, `favicon.svg`, `PretendardVariable-1.3.9.woff2`), all 4 quick-switch cases, SemVer What-If dashed 6th node + `IN ['confirmed', 'proposed']` Cypher, Storage owner `Older source` badges + UTF-16 source dialog, and Korean UI rendering.
+- **Public release [`v0.2.0-hackathon`](https://github.com/piecemakerz/Ripple/releases/tag/v0.2.0-hackathon):** Tagged on `c4f82259b1cea8bcf8712a63ffec9e7d2af3dac7` (preserving earlier `v0.1.0-hackathon.20261126` untouched). All 4 attached artifacts (generated outside Git under `%LOCALAPPDATA%\Ripple\exports\`) passed anonymous unauthenticated HTTP 200 downloads with exact byte & SHA-256 matches:
+  - `ripple-ripple-review-contract.rl` (`135,168 bytes`, SHA-256 `47f229162236330bc34c55c2761f34dbcdae704f101ffaaac8f8477250db2553`)
+  - `ripple-semver-deprecation.rl` (`163,840 bytes`, SHA-256 `f6a489794fcfbcf0e2a0795d8a23aa7308aeaf199e3147c5c0cc1114aebfb900`)
+  - `ripple-judge-bundle-v0.2.0-hackathon.zip` (`17,558,959 bytes`, 554 POSIX entries, clean commit `c4f8225`, `judge:inspect` passed, SHA-256 `cc535999eee66bd50d15a73b00a6abd011d4c8fad73d2265881494fb00950817`)
+  - `SHA256SUMS.txt` (`301 bytes`, SHA-256 `a0aec6b781cbed994bb1c56d75aacc15962b55c49e5b44e718c9d6ec254b5627`)
+- **Remaining participant actions (Track B — before 2026-12-12 11:00 KST):** record and upload 95s narrated demo video (`docs/DEMO_SCRIPT.md`) to YouTube/Vimeo (playable logged-out), capture 3:2 thumbnail, complete Devpost form (`docs/HACKATHON_SUBMISSION.md`) and submit, then freeze exact submitted evidence in `docs/learning/RETROSPECTIVE.md`. Independent human user studies remain unmeasured.
+
 ## Track C differentiation upgrades (C-1 to C-4) implemented locally — 2026-12-05 KST
 
 Completed user-approved D24/X24 Track C (C-1 → C-2 → C-3 → C-4) locally on top of D23 without adding any npm dependencies or runtime AI API keys. All core invariants remain intact (`downstream -[:DEPENDS_ON]-> upstream`, confirmed-only `impact`/`applyChange`, immutable UTF-16 quotes, single-writer boundary, EN/KO catalog parity).

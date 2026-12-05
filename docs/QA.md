@@ -1,5 +1,19 @@
 # Verification record
 
+## Track A public delivery, 3-OS CI, GitHub Pages & `v0.2.0-hackathon` — 2026-12-05 KST
+
+Scope: D25/X25 user-approved public delivery on clean commit `c4f82259b1cea8bcf8712a63ffec9e7d2af3dac7`. No application, schema, query, or dependency changes occurred after release tagging.
+
+| Check                               | Observed result                                                                                                                                                                                                                                                                                                                                                                                         |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 3-OS GitHub Actions (`Verify`)      | [Run #47466169139](https://github.com/piecemakerz/Ripple/actions/runs/47466169139) passed on **`ubuntu-latest`, `macos-latest`, and `windows-latest`** (`npm ci`, `npm run verify` 105/105, `npm run doctor`, `npm run evaluate`, `npm run mcp:smoke`). `npm run ci:status` returned exit 0 (`passed`).                                                                                                 |
+| GitHub Pages deploy & `homepage`    | Initial push run #47466169259 failed at `actions/configure-pages@v5` because Pages was not yet enabled (`has_pages: false`). Enabled `build_type: workflow` (`https_enforced: true`), dispatched [Run #47466303471](https://github.com/piecemakerz/Ripple/actions/runs/47466303471) (`build` + `deploy` succeeded), and set repo `homepage` to https://piecemakerz.github.io/Ripple/.                   |
+| Live public Pages browser check     | Verified https://piecemakerz.github.io/Ripple/ at `1280×900` (unauthenticated): 0 console errors, 0 HTTP 4xx/5xx (`static-demo.json`, CSS/JS, `favicon.svg`, `PretendardVariable-1.3.9.woff2` all HTTP 200), 4 quick-switch pills, SemVer What-If 6th dashed node + `IN ['confirmed', 'proposed']` Cypher, Storage owner `Older source` badges + UTF-16 source dialog, Korean UI (`final_step_16.png`). |
+| Release artifacts & `judge:inspect` | Generated outside Git (`%LOCALAPPDATA%\Ripple\exports\`) from clean `c4f8225` (`workingTreeDirty: false`): `ripple-ripple-review-contract.rl` (135,168 B), `ripple-semver-deprecation.rl` (163,840 B), `ripple-judge-bundle-v0.2.0-hackathon.zip` (17,558,959 B, 554 POSIX entries, `judge:inspect` passed), and `SHA256SUMS.txt` (301 B).                                                              |
+| Anonymous HTTP 200 & SHA-256 check  | Published [`v0.2.0-hackathon`](https://github.com/piecemakerz/Ripple/releases/tag/v0.2.0-hackathon) on `c4f8225`. Unauthenticated downloads of all 4 assets returned HTTP 200 with exact byte counts and SHA-256 matches. Earlier prerelease `v0.1.0-hackathon.20261126` remained untouched.                                                                                                            |
+
+Limits: Track B (YouTube/Vimeo narrated demo video, Devpost final submission, `RETROSPECTIVE.md` freeze) and independent human user studies remain open.
+
 ## Track C differentiation upgrades (C-1 to C-4) — 2026-12-05 KST
 
 Scope: D24/X24 on local Windows x64, Node 22.17.1, native Relate 1.0.1. Isolated disposable stores and local preview servers only; user's live DB untouched; zero extra npm packages or runtime LLM API calls.

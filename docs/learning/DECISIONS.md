@@ -8,6 +8,10 @@
 - **기대 결과·비용·경계:** `ubuntu-latest`·`macos-latest`·`windows-latest` 3-OS CI 전체 통과와 무설치 GitHub Pages 프리뷰(`https://piecemakerz.github.io/Ripple/`) 및 `v0.2.0-hackathon` 첨부 파일(단일 `.rl` + 심사용 ZIP + SHA-256)의 비인증 HTTP 200 다운로드를 검증한다. 활성 사용자 DB·`.env`·`dist/`·`dist-pages/`·`.runtime/`은 커밋하지 않으며, 실패 OS가 나오면 즉시 수정·재푸시한다. Track B(YouTube/Vimeo 내레이션 영상·Devpost 최종 접수) 및 독립 인간 사용자 검증은 별도로 남는다.
 - **재검토 조건:** 3-OS CI 또는 Pages 배포에서 OS별/경로별 오류가 발견되면 원인을 수정해 통과시킨 뒤 그 정확한 커밋에 `v0.2.0-hackathon` 태그를 고정한다.
 
+### D25 실행 후 관측 — 2026-12-05
+
+커밋 `c4f82259b1cea8bcf8712a63ffec9e7d2af3dac7`을 `origin/main`에 푸시해 3-OS(`ubuntu-latest`, `macos-latest`, `windows-latest`) `Verify Ripple`([#47466169139](https://github.com/piecemakerz/Ripple/actions/runs/47466169139)) 전부 초록색 통과를 확인했다. 최초 Pages 워크플로(#47466169259)는 저장소 Pages 미활성화 상태로 실패했으나, `build_type: workflow` 활성화 후 재실행([#47466303471](https://github.com/piecemakerz/Ripple/actions/runs/47466303471))으로 배포를 완료하고 저장소 `homepage`를 https://piecemakerz.github.io/Ripple/ 로 연결해 실제 비로그인 브라우저(콘솔/네트워크 오류 0건)로 검증했다. 클린 커밋 `c4f8225` 기준 `.rl` 2종·심사용 번들 ZIP·`SHA256SUMS.txt`를 [`v0.2.0-hackathon`](https://github.com/piecemakerz/Ripple/releases/tag/v0.2.0-hackathon)에 첨부하고 4개 파일 모두 무인증 HTTP 200·SHA-256 일치를 확인했다. 이후 Track A 기록 문서 커밋은 `v0.2.0-hackathon` 태그를 이동시키지 않는다. YouTube/Vimeo 영상·Devpost 최종 접수·독립 인간 검증은 별도 남아 있다.
+
 ## D24 경쟁작 대조 기반 차별화 4건(Track C) 실행 확정 — 2026-12-04
 
 - **사용자 결정:** 2026-12-04 `topic:relate` 상위권 경쟁작 대조에서 도출한 4개 차별화 항목(**C-1 기준선 정량 대조 · C-2 읽기 전용 정적 샘플 `.rl` 동봉 · C-3 경로 구버전 원문 배지 및 What-If 미확정 후보 미리보기 · C-4 GitHub Pages 무설치 읽기 전용 프리뷰**)을 모두 진행하는 방향으로 확정. 실제 구현은 신규 세션에서 [HANDOFF_2026-12-04.md](../HANDOFF_2026-12-04.md) Track C를 따라 순차 실행한다.

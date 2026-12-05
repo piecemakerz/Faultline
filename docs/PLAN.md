@@ -1,5 +1,14 @@
 # Ripple execution plan
 
+## Track A public delivery & release (D25) — 2026-12-05
+
+1. [complete] Committed and pushed Track C + D23 to `origin/main` (`c4f82259b1cea8bcf8712a63ffec9e7d2af3dac7`).
+2. [complete] Verified **3-OS GitHub Actions** (`ubuntu-latest`, `macos-latest`, `windows-latest`) green on [Run #47466169139](https://github.com/piecemakerz/Ripple/actions/runs/47466169139) and `npm run ci:status`.
+3. [complete] Enabled GitHub Pages (`build_type: workflow`), verified [Deploy #47466303471](https://github.com/piecemakerz/Ripple/actions/runs/47466303471), set repository `homepage` to https://piecemakerz.github.io/Ripple/, and visually verified the live public URL in browser (0 console/HTTP errors).
+4. [complete] Generated verified `.rl` exports + clean judge bundle (`judge:inspect` passed) outside the repository, published [`v0.2.0-hackathon`](https://github.com/piecemakerz/Ripple/releases/tag/v0.2.0-hackathon), and verified anonymous HTTP 200 downloads + exact SHA-256 matches for all 4 assets.
+
+Next: **Track B** — record/upload 95s narrated demo video (`docs/DEMO_SCRIPT.md`), submit on Devpost (`docs/HACKATHON_SUBMISSION.md`) before **2026-12-12 11:00 KST**, and freeze actual submission facts in `docs/learning/RETROSPECTIVE.md`.
+
 ## Track C differentiation upgrades (D24) — 2026-12-05
 
 1. [complete] **C-1:** Extended `scripts/evaluation/score.ts` & `run.ts` with target-title keyword search and same-owner baselines across all 4 cases (`inventory-sample`, `async-owner`, `semver-deprecation`, `ripple-review-contract`), added regression tests, and documented observed results + scope limits in `README.md` and `docs/HACKATHON_SUBMISSION.md`.

@@ -3,7 +3,10 @@
 **One change. See the ripple.**
 
 [![Verify Ripple](https://github.com/piecemakerz/Ripple/actions/workflows/verify.yml/badge.svg)](https://github.com/piecemakerz/Ripple/actions/workflows/verify.yml)
+[![Live Preview](https://img.shields.io/badge/Live_Preview-GitHub_Pages-235c61)](https://piecemakerz.github.io/Ripple/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+> **Try immediately (zero install):** Open the **[Live Read-Only Static Preview](https://piecemakerz.github.io/Ripple/)** (generated directly from native Relate 1.0.1 covering all 4 cases) or download portable `.rl` stores and the judge bundle from **[Release `v0.2.0-hackathon`](https://github.com/piecemakerz/Ripple/releases/tag/v0.2.0-hackathon)**.
 
 Ripple is a **local change-impact workbench and Relate MCP context server** for developers, technical leads, and AI coding agents. Built for the [Relate by Neo4j Hackathon](https://relate.devpost.com/) (_Context, Connected_).
 
