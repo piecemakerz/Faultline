@@ -1,5 +1,18 @@
 # Current status
 
+## Track A public delivery, 3-OS CI, live WASM Pages & `v0.3.0-hackathon` release — 2026-12-09 KST
+
+Completed user-approved **D29/X29 Track A** on clean `origin/main` commit `0c0d195f21cc8b144ec8ce0334816f374c9fc642`:
+
+- **3-OS GitHub Actions (`Verify Ripple`):** [Run #48235910369](https://github.com/piecemakerz/Ripple/actions/runs/48235910369) passed on **`ubuntu-latest`, `macos-latest`, and `windows-latest`** (clean `npm ci`, `npm run verify` **111/111**, `npm run doctor`, `npm run evaluate`, `npm run mcp:smoke`, `npm run mcp:compare`). `npm run ci:status` confirmed `state: "passed"`, `workingTreeDirty: false`.
+- **Live Browser Relate WASM 1.6.0 on GitHub Pages:** [Deploy Live WASM Workbench #48235910196](https://github.com/piecemakerz/Ripple/actions/runs/48235910196) (`build` + `deploy` succeeded) published **https://piecemakerz.github.io/Ripple/**. Unauthenticated live Chrome check (`1280×900`) confirmed **0 console errors, 0 exceptions, 0 HTTP 4xx/5xx**, Faultline branding & SVG mark, real `@relate/relate-wasm@1.6.0` boot on the 80-doc OpenTelemetry Specification corpus, Live Cypher Console (`Relate WASM 1.6.0 · 1.1 ms · 25 rows`) + blocked `CREATE` write guard, and live interactive `Apply & start review` on SemVer directly in the browser.
+- **Public release [`v0.3.0-hackathon`](https://github.com/piecemakerz/Ripple/releases/tag/v0.3.0-hackathon):** Tagged on `0c0d195f21cc8b144ec8ce0334816f374c9fc642` (preserving `v0.2.0-hackathon` and `v0.1.0-hackathon.20261126` untouched). All 4 attached artifacts (generated outside Git under `%LOCALAPPDATA%\Ripple\exports\v0.3.0-hackathon\`) passed anonymous unauthenticated HTTP 200 downloads with exact byte & SHA-256 matches:
+  - `faultline-otel-spec-corpus.rl` (`7,385,088 bytes`, SHA-256 `35e42bd2835a39f0bdb86094925ebe2f24836a32f782f643f78e2c103f9d8cee`)
+  - `faultline-ripple-review-contract.rl` (`135,168 bytes`, SHA-256 `b660ad0144f11faf3c58787e1f3b0fbd0276cb462397e74735a72644414946dd`)
+  - `faultline-judge-bundle-v0.3.0-hackathon.zip` (`21,597,862 bytes`, 572 POSIX entries, clean commit `0c0d195`, `judge:inspect` passed on OpenTelemetry 80-doc snapshot, SHA-256 `e78f3f3fe32137514c5ecd24fb9caffd80a3efd999aeeacf4b7c1cd6fd890cd9`)
+  - `SHA256SUMS.txt` (`308 bytes`, SHA-256 `8502a401a84474be9ac0889875ed6f40f625e0fdabc97c2794bdb31b947508dc`)
+- **Remaining Track B participant actions (before 2026-12-12 11:00 KST):** remake/upload the **Faultline** narrated demo video (`docs/DEMO_SCRIPT.md`), update Devpost (`https://devpost.com/software/ripple-hdcfi9`) with Faultline branding + live WASM URL + 80-doc OpenTelemetry corpus + MCP comparison + `v0.3.0-hackathon` release link, and re-freeze `docs/learning/RETROSPECTIVE.md`. Independent human user studies remain uncollected (`0` participants, confirmed unavailable).
+
 ## D27/D28 Faultline rebrand, interactive Relate WASM 1.6.0 Pages workbench & 80-doc OpenTelemetry corpus — 2026-12-09 KST
 
 Completed user-approved **D27 & D28** locally on Windows x64 (Node 22.17.1) ahead of the **2026-12-12 11:00 KST** deadline. All core invariants remain intact (`downstream -[:DEPENDS_ON]-> upstream`, confirmed-only default `impact`/`applyChange`, immutable `SourceVersion` & UTF-16 end-exclusive offsets, atomic pre-change snapshots, revision-checked idempotent reviews, single-writer boundary, EN/KO catalog parity, zero runtime AI API keys).

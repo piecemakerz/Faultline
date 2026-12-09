@@ -9,7 +9,14 @@
   3. **라이브 GitHub Pages (`https://piecemakerz.github.io/Ripple/`):** `.github/workflows/pages.yml` 배포 성공 후 실제 비로그인 브라우저에서 콘솔 오류 0건·HTTP 4xx/5xx 0건으로 `relate_bg-*.wasm`·`wasm-worker-*.js`·`cases-bundle.json`이 로드되고, `Faultline` 브랜드·OpenTelemetry 80문서 맵·Live Cypher 콘솔(읽기 + 쓰기 차단)·라이브 Apply/Save·한국어 전환이 동작할 것.
   4. **`v0.3.0-hackathon` 릴리스 & 무인증 다운로드:** 3-OS 통과 클린 커밋 기준으로 저장소 외부에 생성한 `.rl` 2종 + 심사용 번들 ZIP(`judge:inspect` 통과) + `SHA256SUMS.txt`를 첨부해 발행하고, 기존 `v0.2.0-hackathon` 불변과 4종 첨부의 비인증 HTTP 200·SHA-256 일치를 확인할 것.
 - **한계 구분:** 공개 배포·3-OS CI·라이브 WASM 접속·무인증 다운로드 통과는 재현성 증거이며, 신규 데모 영상·Devpost 수정·독립 인간 사용자 효용(0명)·수상 결과를 대체하지 않는다.
-- **상태:** 진행 중 (2026-12-09).
+- **상태:** 완료 (2026-12-09).
+
+### X29 관측 결과 — 2026-12-09
+
+- **커밋·푸시 및 3-OS CI:** `0c0d195f21cc8b144ec8ce0334816f374c9fc642`를 `origin/main`에 푸시했고 [Verify Ripple #48235910369](https://github.com/piecemakerz/Ripple/actions/runs/48235910369)에서 `ubuntu-latest`, `macos-latest`, `windows-latest` 3개 OS 모두 `npm ci`, `verify`(111/111), `doctor`, `evaluate`, `mcp:smoke`, `mcp:compare` 통과. `npm run ci:status`도 `workingTreeDirty: false`, `state: "passed"`를 확인했다.
+- **라이브 WASM GitHub Pages 검증:** [Deploy Live WASM Workbench #48235910196](https://github.com/piecemakerz/Ripple/actions/runs/48235910196) 성공 후 실제 비로그인 Chrome(`1280×900`)으로 https://piecemakerz.github.io/Ripple/ 에 접속해 콘솔 오류 0건, 예외 0건, HTTP 4xx/5xx 0건, Faultline UI/SVG 마크, OpenTelemetry 80문서 18영향 맵, Live Cypher 콘솔(`Relate WASM 1.6.0 · 1.1 ms · 25 rows`) 및 `CREATE` 쓰기 차단, SemVer 라이브 `Apply & start review` 동작을 시각 캡처로 검증했다.
+- **`v0.3.0-hackathon` 릴리스 & 무인증 다운로드:** 클린 `0c0d195` 기준 `faultline-otel-spec-corpus.rl`(7,385,088 B), `faultline-ripple-review-contract.rl`(135,168 B), `faultline-judge-bundle-v0.3.0-hackathon.zip`(21,597,862 B, 572 POSIX entries, `judge:inspect` 통과), `SHA256SUMS.txt`(308 B)를 [v0.3.0-hackathon](https://github.com/piecemakerz/Ripple/releases/tag/v0.3.0-hackathon)에 첨부해 4개 전부 무인증 HTTP 200 및 SHA-256 일치, 기존 `v0.2.0-hackathon` 불변을 확인했다.
+- **남은 항목:** Track B(신규 `Faultline` 데모 영상, Devpost `ripple-hdcfi9` 업데이트, `RETROSPECTIVE.md` 재동결) 및 독립 인간 사용자 관찰(0명, 미실행).
 
 ## X27 D-3 경쟁력 보강 검증 계획: 브라우저 Relate WASM·대규모 공개 ADR 코퍼스·MCP 세션 비교 — 2026-12-09
 

@@ -1,5 +1,14 @@
 # Faultline (formerly Ripple) execution plan
 
+## Track A public delivery & `v0.3.0-hackathon` release (D29) — 2026-12-09
+
+1. [complete] Committed and pushed D27/D28 Faultline upgrade cleanly to `origin/main` (`0c0d195f21cc8b144ec8ce0334816f374c9fc642`).
+2. [complete] Verified **3-OS GitHub Actions** (`ubuntu-latest`, `macos-latest`, `windows-latest`) green on [Run #48235910369](https://github.com/piecemakerz/Ripple/actions/runs/48235910369) (`111/111` tests + `doctor` + `evaluate` + `mcp:smoke` + `mcp:compare`) and `npm run ci:status`.
+3. [complete] Verified **Live Browser `@relate/relate-wasm@1.6.0`** GitHub Pages deployment ([Run #48235910196](https://github.com/piecemakerz/Ripple/actions/runs/48235910196)) on **https://piecemakerz.github.io/Ripple/** in unauthenticated Chrome (0 console/HTTP errors, 80-doc OTel boot, `1.1 ms` Live Cypher query + blocked `CREATE` guard, live interactive Apply).
+4. [complete] Published [`v0.3.0-hackathon`](https://github.com/piecemakerz/Ripple/releases/tag/v0.3.0-hackathon) pinned to `0c0d195` (preserving `v0.2.0-hackathon` untouched) and verified anonymous HTTP 200 + exact SHA-256 downloads for all 4 assets (`faultline-otel-spec-corpus.rl`, `faultline-ripple-review-contract.rl`, `faultline-judge-bundle-v0.3.0-hackathon.zip`, `SHA256SUMS.txt`).
+
+Next (**Track B** — before **2026-12-12 11:00 KST**): capture & produce the new **Faultline** narrated demo video (`docs/DEMO_SCRIPT.md`), update Devpost (`https://devpost.com/software/ripple-hdcfi9`) with Faultline branding + live WASM URL + `v0.3.0-hackathon` release, and re-freeze `docs/learning/RETROSPECTIVE.md`. Independent human user studies (X05–X09) remain uncollected (`0` participants).
+
 ## D27/D28 D-3 competitiveness upgrades & Faultline rebrand — 2026-12-09
 
 1. [complete] Recorded competitive analysis across 301 Devpost submissions & 28 competitor repositories plus D27/D28/X27 learning entries.
