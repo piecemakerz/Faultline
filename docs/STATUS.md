@@ -1,5 +1,13 @@
 # Current status
 
+## Repository rename (`piecemakerz/Faultline`) & live `/Faultline/` WASM Pages verification — 2026-12-09 KST
+
+Completed user-approved **D30/X30** repository rename cleanly without losing commit history, PR #1, Actions history, or releases:
+
+- **GitHub Repository & Redirects:** Renamed `piecemakerz/Ripple` → **https://github.com/piecemakerz/Faultline** (`topics`: `relate`, `relate-hackathon`, `relate-neo4j-hackathon`; `homepage`: **https://piecemakerz.github.io/Faultline/**). Verified HTTP 301 redirect from `https://github.com/piecemakerz/Ripple` and preserved [`v0.3.0-hackathon`](https://github.com/piecemakerz/Faultline/releases/tag/v0.3.0-hackathon) untouched.
+- **Active URL alignment & Live `/Faultline/` WASM Check (`28ba847`):** Updated `package.json`, `src/App.tsx`, `src/GraphInsights.tsx`, `README.md`, `docs/HACKATHON_SUBMISSION.md`, `docs/DEMO_SCRIPT.md`, and local demo closing card/subtitles (`npm run verify` **111/111** passed). [Deploy #48285221135](https://github.com/piecemakerz/Faultline/actions/runs/48285221135) succeeded; unauthenticated Chrome verified **https://piecemakerz.github.io/Faultline/** with **0 console/exception/HTTP errors**, OpenTelemetry 80-doc map, `Relate WASM 1.6.0 · 1.1 ms · 25 rows` Live Cypher + blocked `CREATE` guard, and interactive SemVer Apply. [Verify #48285221119](https://github.com/piecemakerz/Faultline/actions/runs/48285221119) passed on `ubuntu-latest` and `windows-latest` (`macos-latest` queued for runner at check time).
+- **Next (Track B):** Wait for participant TTS audio clips (`scene1.wav`–`scene6.wav`) to render the narrated 1080p MP4, upload to YouTube, update Devpost (`ripple-hdcfi9`) with `Faultline` branding + `https://github.com/piecemakerz/Faultline` + `https://piecemakerz.github.io/Faultline/`, and re-freeze `docs/learning/RETROSPECTIVE.md`.
+
 ## Track A public delivery, 3-OS CI, live WASM Pages & `v0.3.0-hackathon` release — 2026-12-09 KST
 
 Completed user-approved **D29/X29 Track A** on clean `origin/main` commit `0c0d195f21cc8b144ec8ce0334816f374c9fc642`:

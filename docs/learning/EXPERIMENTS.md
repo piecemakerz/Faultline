@@ -8,7 +8,14 @@
   2. 활성 코드/문서 URL 갱신 후 `npm run verify`(111/111) 통과 및 `main` 푸시 → 3-OS GitHub Actions + `Deploy Live WASM Workbench` 성공 + `npm run ci:status` `piecemakerz/Faultline` `passed`.
   3. 비로그인 실제 Chrome CDP로 `https://piecemakerz.github.io/Faultline/`에서 콘솔/예외/HTTP 오류 0건으로 Relate WASM 1.6.0 부팅, OpenTelemetry 80문서, Live Cypher 콘솔(읽기 + 쓰기 차단), 라이브 Apply 동작 확인.
   4. 데모 영상 클로징 카드 및 자막 URL 갱신·재렌더링 후 FFmpeg 0오류 및 프레임 시각 확인.
-- **상태:** 진행 중 (2026-12-09).
+- **상태:** 완료 (2026-12-09; `macos-latest` 러너 대기 중).
+
+### X30 관측 결과 — 2026-12-09
+
+- **저장소 Rename 및 호환 확인:** `piecemakerz/Faultline` 전환 완료, 3개 토픽(`relate`, `relate-hackathon`, `relate-neo4j-hackathon`) 보존, `homepage` = `https://piecemakerz.github.io/Faultline/`, 구 `https://github.com/piecemakerz/Ripple` HTTP 301 → `Faultline`, `v0.3.0-hackathon` 릴리스 URL 정상 응답.
+- **빌드·CI·Pages:** `npm run verify`(111/111) 통과 후 `28ba847015d122ee809bebc80dda29ff8ea3f289` 푸시. [Deploy #48285221135](https://github.com/piecemakerz/Faultline/actions/runs/48285221135) `build`+`deploy` 성공. [Verify #48285221119](https://github.com/piecemakerz/Faultline/actions/runs/48285221119) `ubuntu-latest`·`windows-latest` 성공(`macos-latest` 확인 시점 `queued`, `npm run ci:status`가 `piecemakerz/Faultline` 정상 인식).
+- **실제 공개 브라우저 검증 (`https://piecemakerz.github.io/Faultline/`):** 비로그인 Chrome `1280×900`에서 콘솔·예외·HTTP 4xx/5xx 오류 0건, OpenTelemetry 80문서, `Relate WASM 1.6.0 · 1.1 ms · 25 rows`, `CREATE` 쓰기 차단, SemVer 라이브 Apply 확인.
+- **데모 영상 갱신:** 클로징 카드 및 Scene 6 자막을 `piecemakerz.github.io/Faultline` · `github.com/piecemakerz/Faultline`으로 갱신해 `faultline-demo-v0.3.0-silent-preview-1080p.mp4`(`99.9s`, `decodeErrors: 0`) 재조립 및 `check_s6_b.png` 시각 확인 완료.
 
 ## X29 Track A 공개 반영 검증 계획: 3-OS CI·라이브 WASM GitHub Pages·v0.3.0-hackathon 릴리스 — 2026-12-09
 

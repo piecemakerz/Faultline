@@ -1,5 +1,16 @@
 # Verification record
 
+## Repository rename (`piecemakerz/Faultline`) & `/Faultline/` live WASM Pages — 2026-12-09 KST
+
+Scope: D30/X30 direct GitHub repository rename and active URL alignment (`28ba847015d122ee809bebc80dda29ff8ea3f289`).
+
+| Check                              | Observed result                                                                                                                                                                                                                                                                                                                            |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| GitHub rename & redirect           | `piecemakerz/Ripple` → `piecemakerz/Faultline` (`homepage`: `https://piecemakerz.github.io/Faultline/`; topics preserved). `https://github.com/piecemakerz/Ripple` returned HTTP 301 → `Faultline`; `v0.3.0-hackathon` accessible under `piecemakerz/Faultline/releases/tag/v0.3.0-hackathon`.                                             |
+| `npm run verify` & CI              | Local `npm run verify` **111/111 passed**. Remote [Deploy #48285221135](https://github.com/piecemakerz/Faultline/actions/runs/48285221135) succeeded. Remote [Verify #48285221119](https://github.com/piecemakerz/Faultline/actions/runs/48285221119): `ubuntu-latest` & `windows-latest` succeeded (`macos-latest` queued at check time). |
+| Live public Chrome (`/Faultline/`) | Unauthenticated Chrome (`1280×900`) on https://piecemakerz.github.io/Faultline/: **0 console errors, 0 exceptions, 0 HTTP 4xx/5xx**, Faultline branding, OpenTelemetry 80-doc map, Live Cypher (`Relate WASM 1.6.0 · 1.1 ms · 25 rows`) + blocked `CREATE`, live SemVer Apply.                                                             |
+| Demo closing card & preview video  | Re-rendered closing card & Scene 6 subtitle with `piecemakerz.github.io/Faultline` / `github.com/piecemakerz/Faultline`; reassembled `faultline-demo-v0.3.0-silent-preview-1080p.mp4` (`99.9s`, `decodeErrors: 0`) and visually confirmed `check_s6_b.png`.                                                                                |
+
 ## Track A public delivery, 3-OS CI, live WASM GitHub Pages & `v0.3.0-hackathon` — 2026-12-09 KST
 
 Scope: D29/X29 user-approved public delivery on clean commit `0c0d195f21cc8b144ec8ce0334816f374c9fc642`. No application, schema, query, or dependency changes occurred after release tagging.
