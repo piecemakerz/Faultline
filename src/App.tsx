@@ -487,7 +487,7 @@ export function App() {
                     )}
               </strong>
               <a
-                href="https://github.com/piecemakerz/Ripple"
+                href="https://github.com/piecemakerz/Faultline"
                 target="_blank"
                 rel="noopener noreferrer"
               >

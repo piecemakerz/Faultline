@@ -22,8 +22,8 @@ _(139 chars)_
 
 ### Links & Relate Mode
 
-- **Live Browser Relate WASM Workbench (0 install):** `https://piecemakerz.github.io/Ripple/`
-- **GitHub Repository:** `https://github.com/piecemakerz/Ripple` (Public, `relate` + `relate-neo4j-hackathon` topics, MIT License)
+- **Live Browser Relate WASM Workbench (0 install):** `https://piecemakerz.github.io/Faultline/`
+- **GitHub Repository:** `https://github.com/piecemakerz/Faultline` (Public, `relate` + `relate-neo4j-hackathon` topics, MIT License)
 - **Bundled Persistent Stores in Repo:** `examples/otel-spec-corpus.rl` (80 OpenTelemetry specs, 14 SIGs) and `examples/ripple-review-contract.rl` (real API change)
 - **Relate Mode (Devpost Additional Info):** `Directory` (live local WAL + Parquet checkpoints) + **Browser `@relate/relate-wasm@1.6.0`** (live interactive GitHub Pages) + **Single-file `.rl`** (two frozen samples in `examples/`)
 

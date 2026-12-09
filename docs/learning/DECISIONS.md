@@ -1,5 +1,12 @@
 # Ripple 의사결정 기록
 
+## D30 GitHub 저장소 직접 Rename (`piecemakerz/Ripple` → `piecemakerz/Faultline`) 및 Pages URL 통일 — 2026-12-09
+
+- **사용자 결정:** 2026-12-09 `Faultline` 리브랜딩(D28) 이후 GitHub 저장소·Pages URL도 브랜드와 완전히 일치하도록, 새 레포를 파는 대신 기존 저장소를 `piecemakerz/Faultline`으로 직접 Rename하고 활성 링크와 데모 영상 클로징 카드를 `https://piecemakerz.github.io/Faultline/`으로 통일하기로 확정했다.
+- **근거:** (1) 신규 레포 생성은 11월부터 축적된 커밋 타임라인·PR #1·3-OS CI·`v0.1.0`~`v0.3.0` 릴리스 이력을 단절시키고 중복 레포 2개를 남긴다. (2) 기존 레포 Rename은 커밋·PR·Actions·릴리스 이력을 100% 보존하고 구 `github.com/piecemakerz/Ripple`에 자동 HTTP 301 리다이렉트를 유지하면서, `topic:relate-neo4j-hackathon` 검색 목록에서도 다른 동명 `Ripple` 제출작들과 URL 수준까지 분리된다. (3) 새 데모 영상 업로드와 Devpost 수정 전이라 GitHub Pages 주소 전환(`/Ripple/` → `/Faultline/`)의 영향이 가장 적다.
+- **기대 결과·비용·경계:** `package.json`, `src/App.tsx`, `src/GraphInsights.tsx`, `README.md`, `docs/HACKATHON_SUBMISSION.md`, `docs/DEMO_SCRIPT.md` 및 데모 클로징 카드/자막의 활성 URL을 `Faultline`으로 통일하고, `vite.config.ts`가 이미 상대 경로(`./`)를 사용하므로 빌드 구조 변경 없이 `https://piecemakerz.github.io/Faultline/` 라이브 WASM 재배포 및 3-OS CI를 검증한다. 과거 역사적 기록 URL은 GitHub 리다이렉트에 맡기고 보존하며, 기존 `v0.3.0-hackathon` 태그는 이동하지 않는다(릴리스 URL은 자동으로 `piecemakerz/Faultline/releases/tag/v0.3.0-hackathon`으로 승계됨).
+- **재검토 조건:** `/Faultline/` GitHub Pages에서 WASM 자산 로딩·Worker 부팅 또는 3-OS CI 오류가 발생하면 즉시 원인을 수정해 재배포한다.
+
 ## D29 Faultline D-3 업그레이드 공개 반영: main 푸시·3-OS CI·라이브 WASM Pages·v0.3.0-hackathon 릴리스 — 2026-12-09
 
 - **사용자 결정:** 2026-12-09 D27·D28 로컬 검증 완료(`npm run verify` 111/111, `doctor`, `evaluate`, `mcp:smoke`, `mcp:compare`, `build:pages`, 실제 Chrome 데스크톱/390px QA 0 오류) 후 사용자가 Track A 공개 실행(`main` 커밋·푸시, 3-OS GitHub Actions 확인, GitHub Pages 라이브 Relate WASM 배포 및 실제 공개 브라우저 확인, `v0.3.0-hackathon` 릴리스 발행)을 명시적으로 승인했다.

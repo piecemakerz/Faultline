@@ -1,5 +1,15 @@
 # 가설과 검증 기록
 
+## X30 GitHub 저장소 Rename (`piecemakerz/Faultline`) 및 `/Faultline/` Pages 라이브 검증 — 2026-12-09
+
+- **연결:** D30 (사용자 명시 승인).
+- **검증 대상 및 성공 기준:**
+  1. `piecemakerz/Ripple` → `piecemakerz/Faultline` Rename 완료, `homepage` = `https://piecemakerz.github.io/Faultline/`, 구 `https://github.com/piecemakerz/Ripple` HTTP 301 리다이렉트, `v0.3.0-hackathon` 릴리스 접근 가능.
+  2. 활성 코드/문서 URL 갱신 후 `npm run verify`(111/111) 통과 및 `main` 푸시 → 3-OS GitHub Actions + `Deploy Live WASM Workbench` 성공 + `npm run ci:status` `piecemakerz/Faultline` `passed`.
+  3. 비로그인 실제 Chrome CDP로 `https://piecemakerz.github.io/Faultline/`에서 콘솔/예외/HTTP 오류 0건으로 Relate WASM 1.6.0 부팅, OpenTelemetry 80문서, Live Cypher 콘솔(읽기 + 쓰기 차단), 라이브 Apply 동작 확인.
+  4. 데모 영상 클로징 카드 및 자막 URL 갱신·재렌더링 후 FFmpeg 0오류 및 프레임 시각 확인.
+- **상태:** 진행 중 (2026-12-09).
+
 ## X29 Track A 공개 반영 검증 계획: 3-OS CI·라이브 WASM GitHub Pages·v0.3.0-hackathon 릴리스 — 2026-12-09
 
 - **연결:** D29 (사용자 명시 승인).

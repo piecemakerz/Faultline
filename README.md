@@ -4,13 +4,13 @@
 
 _(Formerly submitted under the early working name Ripple; renamed to **Faultline** to stand out clearly from unrelated code-graph submissions while keeping repository URLs, internal schema compatibility, and verification history intact.)_
 
-[![Verify Ripple](https://github.com/piecemakerz/Ripple/actions/workflows/verify.yml/badge.svg)](https://github.com/piecemakerz/Ripple/actions/workflows/verify.yml)
-[![Live WASM Workbench](https://img.shields.io/badge/Live_Workbench-Relate_WASM_1.6.0-235c61)](https://piecemakerz.github.io/Ripple/)
+[![Verify Faultline](https://github.com/piecemakerz/Faultline/actions/workflows/verify.yml/badge.svg)](https://github.com/piecemakerz/Faultline/actions/workflows/verify.yml)
+[![Live WASM Workbench](https://img.shields.io/badge/Live_Workbench-Relate_WASM_1.6.0-235c61)](https://piecemakerz.github.io/Faultline/)
 [![Demo Video](<https://img.shields.io/badge/Demo_Video-YouTube_(1%3A51)-c4302b>)](https://youtu.be/CcgasE5jW00)
 [![Devpost](https://img.shields.io/badge/Submitted-Devpost-003E54)](https://devpost.com/software/ripple-hdcfi9)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-> **Try immediately in your browser (zero install, real Relate WASM):** Open the **[Live Relate WASM 1.6.0 Workbench](https://piecemakerz.github.io/Ripple/)**—runs real `@relate/relate-wasm@1.6.0` inside a dedicated browser Web Worker across **80 CNCF OpenTelemetry Specification docs (14 SIG teams)** plus 4 additional cases, supporting interactive **Apply & start review**, **Keep / Revise / Defer** persistence, **What-If** unconfirmed path previews, **Quick draft scan**, and a **Live Read-Only Cypher Console**. Or inspect two bundled `.rl` stores in 3 seconds with `relate query`, view the **[Devpost Submission](https://devpost.com/software/ripple-hdcfi9)**, and read **[MCP vs Flat Search Comparison](docs/MCP_COMPARISON.md)**.
+> **Try immediately in your browser (zero install, real Relate WASM):** Open the **[Live Relate WASM 1.6.0 Workbench](https://piecemakerz.github.io/Faultline/)**—runs real `@relate/relate-wasm@1.6.0` inside a dedicated browser Web Worker across **80 CNCF OpenTelemetry Specification docs (14 SIG teams)** plus 4 additional cases, supporting interactive **Apply & start review**, **Keep / Revise / Defer** persistence, **What-If** unconfirmed path previews, **Quick draft scan**, and a **Live Read-Only Cypher Console**. Or inspect two bundled `.rl` stores in 3 seconds with `relate query`, view the **[Devpost Submission](https://devpost.com/software/ripple-hdcfi9)**, and read **[MCP vs Flat Search Comparison](docs/MCP_COMPARISON.md)**.
 
 **Faultline** is a **local-first, evidence-backed change-impact workbench, conflict-safe human decision ledger, and Relate MCP context server** built for the [Relate by Neo4j Hackathon](https://relate.devpost.com/) (_Context, Connected_).
 
@@ -55,7 +55,7 @@ AI Agent / Relate CLI       ──┴──▶ Direct Read-Only Relate (examples
 
 ### 1. Click the Live Browser Relate WASM Workbench (0 install)
 
-Open **[https://piecemakerz.github.io/Ripple/](https://piecemakerz.github.io/Ripple/)**:
+Open **[https://piecemakerz.github.io/Faultline/](https://piecemakerz.github.io/Faultline/)**:
 
 - Boots real `@relate/relate-wasm@1.6.0` in a Web Worker across **5 switchable cases**—opening directly on the **80-doc CNCF OpenTelemetry Specification corpus** (`18 impacted specs · 37 paths · 5 hops · 6 SIGs`).
 - Toggle **What-If: include unconfirmed** (expands to 35 impacted specs with dashed candidate paths), expand **Relate live query** to execute custom read-only Cypher (or click **Test write guard** to watch Relate WASM refuse a `CREATE`), click **Apply & start review**, save **Keep / Revise / Defer** rationales, or switch to **Documents & relationships** to scan your own Markdown.
@@ -63,8 +63,8 @@ Open **[https://piecemakerz.github.io/Ripple/](https://piecemakerz.github.io/Rip
 ### 2. Inspect Bundled `.rl` Databases Directly with `relate` CLI (No `npm ci`)
 
 ```bash
-git clone https://github.com/piecemakerz/Ripple.git
-cd Ripple
+git clone https://github.com/piecemakerz/Faultline.git
+cd Faultline
 relate query examples/otel-spec-corpus.rl \
   "MATCH p=(dep:Item)-[:DEPENDS_ON*1..8 {status: 'confirmed'}]->(target:Item {title: 'OpenTelemetry Common Configuration Specification'})
    WHERE dep.id <> target.id AND all(n IN nodes(p) WHERE single(m IN nodes(p) WHERE m.id = n.id))
@@ -108,7 +108,7 @@ See **[docs/MCP_COMPARISON.md](docs/MCP_COMPARISON.md)** for full live stdio JSO
     "faultline": {
       "command": "npm",
       "args": ["run", "--silent", "mcp", "--", "--api", "http://127.0.0.1:4317"],
-      "cwd": "/path/to/Ripple"
+      "cwd": "/path/to/Faultline"
     }
   }
 }
@@ -173,6 +173,6 @@ GitHub Actions (`.github/workflows/verify.yml`) runs `npm ci`, `npm run verify`,
 
 **Faultline**(구 Ripple)은 요구사항·명세·API 계약이 바뀌었을 때 **임베디드 Relate 그래프 데이터베이스(로컬 네이티브 `1.0.1` + 브라우저 라이브 `@relate/relate-wasm@1.6.0`)**로 확정된 다단계 파급 경로와 불변 원문 인용(UTF-16 오프셋)을 추적하고, 충돌 안전한 **유지(Keep) / 수정(Revise) / 보류(Defer)** 검토 원장을 기록하며, 같은 그래프와 인간 판단 사유를 **로컬 MCP 서버(`npm run mcp`)**로 AI 코딩 에이전트에 제공하는 워크벤치입니다.
 
-- **무설치 브라우저 라이브 WASM 워크벤치:** [https://piecemakerz.github.io/Ripple/](https://piecemakerz.github.io/Ripple/) — 서버 없이 브라우저 Web Worker에서 실제 `@relate/relate-wasm@1.6.0`이 부팅되어 **OpenTelemetry 80문서 14개 SIG 코퍼스** 포함 5개 사례 전환, 변경 적용·리뷰 저장, What-If 토글, 실시간 읽기 전용 Cypher 콘솔을 바로 체험할 수 있습니다.
+- **무설치 브라우저 라이브 WASM 워크벤치:** [https://piecemakerz.github.io/Faultline/](https://piecemakerz.github.io/Faultline/) — 서버 없이 브라우저 Web Worker에서 실제 `@relate/relate-wasm@1.6.0`이 부팅되어 **OpenTelemetry 80문서 14개 SIG 코퍼스** 포함 5개 사례 전환, 변경 적용·리뷰 저장, What-If 토글, 실시간 읽기 전용 Cypher 콘솔을 바로 체험할 수 있습니다.
 - **로컬 실행 및 폴더 일괄 임포트:** `npm ci && npm run dev` 후 **http://127.0.0.1:4317** 열기, 내 Markdown/ADR 폴더 스캔은 `npm run import:folder -- <폴더> --dry-run`. 상단 **Language → 한국어**로 한국어 UI를 사용할 수 있습니다.
 - **문서 및 검증:** [MCP 실증 비교](docs/MCP_COMPARISON.md) · [현재 상태](docs/STATUS.md) · [실행 계획](docs/PLAN.md) · [설계 결정](docs/ARCHITECTURE.md) · [해커톤 제출 키트](docs/HACKATHON_SUBMISSION.md) · [데모 대본](docs/DEMO_SCRIPT.md) · [판단과 학습 기록](docs/learning/README.md).

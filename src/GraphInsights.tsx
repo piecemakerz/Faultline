@@ -129,7 +129,7 @@ export function GraphInsights({
         faultline: {
           command: 'npm',
           args: ['run', '--silent', 'mcp', '--', '--api', origin],
-          cwd: '/path/to/Ripple',
+          cwd: '/path/to/Faultline',
         },
       },
     },

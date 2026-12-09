@@ -8,7 +8,7 @@ Target: **95–110 seconds**, crisp **1920×1080 (16:9)** live capture + clear E
 
 ### 0:00 – 0:12 · Opening Hook & Brand Identity (`Faultline`)
 
-- **Screen:** Branded 6-second Faultline intro card (_"One change. Trace every faultline — with source proof, human review decisions, and live Relate Cypher."_) cutting straight into the live browser workbench at `https://piecemakerz.github.io/Ripple/` showing the green **Live Relate WASM 1.6.0** top banner and the **80-doc OpenTelemetry Specification** graph already rendered.
+- **Screen:** Branded 6-second Faultline intro card (_"One change. Trace every faultline — with source proof, human review decisions, and live Relate Cypher."_) cutting straight into the live browser workbench at `https://piecemakerz.github.io/Faultline/` showing the green **Live Relate WASM 1.6.0** top banner and the **80-doc OpenTelemetry Specification** graph already rendered.
 - **Voiceover:**
   > "When a core specification or API contract changes, text search finds the sentence—not the downstream teams five hops away, and never why humans deferred a task last time. This is **Faultline**, an evidence-backed change-impact workbench and decision ledger powered by **Relate by Neo4j**."
 
@@ -38,6 +38,6 @@ Target: **95–110 seconds**, crisp **1920×1080 (16:9)** live capture + clear E
 
 ### 1:32 – 1:42 · Close & Reproducibility
 
-- **Screen:** Split closing frame: live browser WASM URL (`piecemakerz.github.io/Ripple`), `relate query examples/otel-spec-corpus.rl`, and green 3-OS CI (`111/111` tests).
+- **Screen:** Split closing frame: live browser WASM URL (`piecemakerz.github.io/Faultline`), `relate query examples/otel-spec-corpus.rl`, and green 3-OS CI (`111/111` tests).
 - **Voiceover:**
   > "Zero servers, zero API keys, verified across macOS, Linux, and Windows with 111 real-Relate tests. Try **Faultline** live in your browser today."
