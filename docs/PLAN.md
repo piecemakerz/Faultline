@@ -1,5 +1,14 @@
 # Faultline (formerly Ripple) execution plan
 
+## Repository rename (`piecemakerz/Faultline`) & Track B final video/Devpost update (D30–D31) — 2026-12-09
+
+1. [complete] Renamed `piecemakerz/Ripple` → `piecemakerz/Faultline` directly on GitHub (preserving full commit/PR/CI/release history and 301 redirect), aligned active URLs (`28ba847`), verified 3-OS CI green ([Run #48285992093](https://github.com/piecemakerz/Faultline/actions/runs/48285992093)) and live `/Faultline/` Relate WASM 1.6.0 on **https://piecemakerz.github.io/Faultline/** (0 console/HTTP errors).
+2. [complete] Produced 1:57 (`117.37s`) narrated 1080p `Faultline` demo video (6 participant-generated Google AI Studio `Gemini 3.8 Flash TTS` clips synced to live Relate WASM 1.6.0 Playwright captures, `-16 LUFS`, native 1080p ASS captions, FFmpeg 0 decode errors) and 16:9 / 3:2 branded thumbnails + gallery slides.
+3. [complete] Uploaded publicly to **https://youtu.be/s-_SV8etbrU** (unauthenticated oEmbed HTTP 200, `playabilityStatus: OK`, `Public`, `117s`, custom thumbnail & links verified).
+4. [complete] Participant updated Devpost (**https://devpost.com/software/ripple-hdcfi9**) with `Faultline` branding, new video, 3:2 gallery, `/Faultline/` URLs, and `examples/otel-spec-corpus.rl` _(automated scraping blocked by Cloudflare challenge; recorded honestly without bypass)_. Aligned `README.md`, `docs/AI_DISCLOSURE.md`, `docs/HACKATHON_SUBMISSION.md`, and re-froze `docs/learning/RETROSPECTIVE.md` (preserving prior 12/05 freeze).
+
+Next: await official Relate by Neo4j Hackathon judging results (after **2026-12-12 11:00 KST**), then complete Sections 2–6 of `docs/learning/RETROSPECTIVE.md` with observed outcomes and feedback. Independent human user studies (X05–X09) remain uncollected (`0` participants).
+
 ## Track A public delivery & `v0.3.0-hackathon` release (D29) — 2026-12-09
 
 1. [complete] Committed and pushed D27/D28 Faultline upgrade cleanly to `origin/main` (`0c0d195f21cc8b144ec8ce0334816f374c9fc642`).

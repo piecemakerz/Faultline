@@ -11,10 +11,9 @@ Copy-ready text for updating [https://devpost.com/software/ripple-hdcfi9](https:
 
 `Faultline`
 
-### Tagline (max 140 chars)
+### Tagline / Elevator Pitch (137 chars)
 
-`Evidence-backed change-impact & decision ledger on Relate (live WASM + MCP): trace 5-hop spec ripples, record reviews, share why with agents.`
-_(139 chars)_
+`Live Relate WASM + MCP change-impact workbench & decision ledger: trace 5-hop spec cascades with UTF-16 proof and share human rationales.`
 
 ### Built With (Tags)
 
@@ -24,6 +23,8 @@ _(139 chars)_
 
 - **Live Browser Relate WASM Workbench (0 install):** `https://piecemakerz.github.io/Faultline/`
 - **GitHub Repository:** `https://github.com/piecemakerz/Faultline` (Public, `relate` + `relate-neo4j-hackathon` topics, MIT License)
+- **Public Release (`v0.3.0-hackathon`):** `https://github.com/piecemakerz/Faultline/releases/tag/v0.3.0-hackathon`
+- **Demo Video (1:57, 1080p narrated):** `https://youtu.be/s-_SV8etbrU`
 - **Bundled Persistent Stores in Repo:** `examples/otel-spec-corpus.rl` (80 OpenTelemetry specs, 14 SIGs) and `examples/ripple-review-contract.rl` (real API change)
 - **Relate Mode (Devpost Additional Info):** `Directory` (live local WAL + Parquet checkpoints) + **Browser `@relate/relate-wasm@1.6.0`** (live interactive GitHub Pages) + **Single-file `.rl`** (two frozen samples in `examples/`)
 

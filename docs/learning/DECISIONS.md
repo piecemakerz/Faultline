@@ -1,5 +1,15 @@
 # Ripple 의사결정 기록
 
+## D31 Track B 최종 `Faultline` 1:57 데모 영상·YouTube 공개·Devpost 업데이트 및 회고 재동결 — 2026-12-09
+
+- **사용자 결정:** `Faultline` 리브랜딩·브라우저 라이브 `@relate/relate-wasm@1.6.0`·80문서 OpenTelemetry 코퍼스·`piecemakerz/Faultline` 저장소 전환(D27–D30)에 맞춰 6개 장면 Google AI Studio(`Gemini 3.8 Flash TTS`, `Fola`, Temperature `0.7`) 영문 내레이션 음성을 직접 생성해 제공하고, 1:57 1080p 데모 영상(`https://youtu.be/s-_SV8etbrU`) 공개 업로드 및 Devpost(`https://devpost.com/software/ripple-hdcfi9`) 최종 업데이트를 완료했다.
+- **근거:** 기존 12월 5일 제출본(`v0.2.0-hackathon`, `Ripple`, 1:51 영상 `CcgasE5jW00`)은 정적 읽기 전용 JSON 프리뷰와 6노드 사례만 보여주므로, D27–D30 업그레이드가 심사 점수에 반영되려면 새 영상·새 3:2 갤러리·새 `/Faultline/` URL·80문서 사례를 Devpost에 직접 반영해야 했다.
+- **기대 결과·비용·경계:** 공식 1–2분 규격(`1:57`) 안에 라이브 WASM OpenTelemetry 80문서·UTF-16 원문·What-If·Live Cypher 콘솔(쓰기 차단)·라이브 Apply/Review/Brief·Graph Insights·MCP 정량 비교·3-OS CI를 모두 전달하고, `README.md`·`AI_DISCLOSURE.md`·`HACKATHON_SUBMISSION.md`·`RETROSPECTIVE.md`를 정합·재동결한다. 기존 12/05 동결 기록과 `v0.3.0-hackathon` 태그(`0c0d195`)는 그대로 보존한다. 독립 인간 사용자 검증(0명) 및 수상 여부는 미확인 상태로 남는다.
+
+### D31 실행 후 관측 — 2026-12-09
+
+1:57(`117.37s`, `15,042,422 B`, SHA-256 `82199095e40c2d85602fb4634cdddbc026f42107ad36c5eaed09802db79c16b8`) 1080p MP4 제작 중 초기 자막 크기 겹침과 Scene 2의 4.7초 VFR WebM 싱크 밀림을 포착·수정해 전 6장면 `±0.01–0.06s` 싱크·FFmpeg 전체 디코딩 오류 0건·프레임 시각 검수를 통과했다. `https://youtu.be/s-_SV8etbrU` 무인증 oEmbed HTTP 200·`playabilityStatus: OK`·Public·`117s`·커스텀 16:9 썸네일 시각 일치·설명란 핵심 링크 3종을 확인했다. Devpost(`https://devpost.com/software/ripple-hdcfi9`) 자동 헤드리스 브라우저 감사는 Cloudflare 봇 확인 화면에 막혀 보안 원칙상 우회 없이 중단하고, 참가자 직접 저장·URL 확인 사실과 자동 감사 미실행 경계를 정직하게 기록했다. `README.md`, `AI_DISCLOSURE.md`, `HACKATHON_SUBMISSION.md`, `RETROSPECTIVE.md`를 갱신·재동결했다.
+
 ## D30 GitHub 저장소 직접 Rename (`piecemakerz/Ripple` → `piecemakerz/Faultline`) 및 Pages URL 통일 — 2026-12-09
 
 - **사용자 결정:** 2026-12-09 `Faultline` 리브랜딩(D28) 이후 GitHub 저장소·Pages URL도 브랜드와 완전히 일치하도록, 새 레포를 파는 대신 기존 저장소를 `piecemakerz/Faultline`으로 직접 Rename하고 활성 링크와 데모 영상 클로징 카드를 `https://piecemakerz.github.io/Faultline/`으로 통일하기로 확정했다.

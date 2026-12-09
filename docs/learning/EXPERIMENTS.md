@@ -1,5 +1,16 @@
 # 가설과 검증 기록
 
+## X31 Track B 최종 `Faultline` 영상·YouTube 공개 검증·Devpost 업데이트 및 회고 재동결 — 2026-12-09
+
+- **연결:** D31.
+- **검증 대상 및 결과:**
+  - **1:57 1080p 내레이션 MP4:** `faultline-demo-v0.3.0-narrated-1080p.mp4` (`117.37s`, `15,042,422 B`, SHA-256 `82199095e40c2d85602fb4634cdddbc026f42107ad36c5eaed09802db79c16b8`), FFmpeg 전체 디코딩 오류 0건, 6장면 음성-영상 싱크 `±0.01–0.06s`(초기 자막 겹침 및 Scene 2 VFR `4.7s` 드리프트 발견·수정 후 재검증), 6장면 프레임 시각 검수 통과.
+  - **YouTube 무인증 검증 (`https://youtu.be/s-_SV8etbrU`):** oEmbed HTTP `200`, 페이지 HTTP `200`, `playabilityStatus: "OK"`, `isUnlisted: false`, `117s`, 커스텀 썸네일(`faultline-youtube-thumbnail-16x9.png`) 시각 확인, 설명란 3개 링크 확인.
+  - **3-OS CI (`piecemakerz/Faultline`):** 최신 커밋 `9cf43b0` 기준 [Verify #48285992093](https://github.com/piecemakerz/Faultline/actions/runs/48285992093) 3-OS 전부 `passed` (`npm run ci:status` exit 0).
+  - **Devpost 자동 감사 경계 (솔직 기록):** `https://devpost.com/software/ripple-hdcfi9` 자동 브라우저 접근이 Cloudflare 보안 확인(`Ray ID: a673c4e79ef2beb8`)에 차단되어 우회 없이 중단함. 참가자 직접 저장·URL 확인 기반이며 자동 DOM 감사 통과로 집계하지 않는다.
+  - **문서 정합 및 재동결:** `README.md`, `docs/AI_DISCLOSURE.md`, `docs/HACKATHON_SUBMISSION.md`, `docs/learning/RETROSPECTIVE.md` 갱신 완료.
+- **상태:** 완료 (2026-12-09; 심사 결과·피드백 미확인, 독립 인간 사용자 관찰 0명 유지).
+
 ## X30 GitHub 저장소 Rename (`piecemakerz/Faultline`) 및 `/Faultline/` Pages 라이브 검증 — 2026-12-09
 
 - **연결:** D30 (사용자 명시 승인).

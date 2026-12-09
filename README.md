@@ -6,7 +6,7 @@ _(Formerly submitted under the early working name Ripple; renamed to **Faultline
 
 [![Verify Faultline](https://github.com/piecemakerz/Faultline/actions/workflows/verify.yml/badge.svg)](https://github.com/piecemakerz/Faultline/actions/workflows/verify.yml)
 [![Live WASM Workbench](https://img.shields.io/badge/Live_Workbench-Relate_WASM_1.6.0-235c61)](https://piecemakerz.github.io/Faultline/)
-[![Demo Video](<https://img.shields.io/badge/Demo_Video-YouTube_(1%3A51)-c4302b>)](https://youtu.be/CcgasE5jW00)
+[![Demo Video](<https://img.shields.io/badge/Demo_Video-YouTube_(1%3A57)-c4302b>)](https://youtu.be/s-_SV8etbrU)
 [![Devpost](https://img.shields.io/badge/Submitted-Devpost-003E54)](https://devpost.com/software/ripple-hdcfi9)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
