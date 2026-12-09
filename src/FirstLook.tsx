@@ -86,12 +86,12 @@ export function FirstLook({
           </h1>
           <p>
             {t(
-              'Connect facts, decisions and tasks from your documents. Ripple traces what a change affects and shows the original evidence, so you can record what to keep, revise or defer.',
+              'Connect facts, decisions and tasks from your documents. Faultline traces what a change affects and shows the original evidence, so you can record what to keep, revise or defer.',
             )}
           </p>
           <p className="ripple-scope">
             {t(
-              'You prepare the items and connections. Ripple finds the impact. Carrying out the work remains your next step.',
+              'You prepare the items and connections. Faultline finds the impact. Carrying out the work remains your next step.',
             )}
           </p>
           {entryActions}

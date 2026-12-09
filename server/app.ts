@@ -25,6 +25,13 @@ const reviewInput = z
     reason: z.string().trim().min(1, 'Add a reason for your decision.').max(4000),
   })
   .strict();
+const cypherQueryInput = z
+  .object({
+    cypher: z.string().trim().min(1, 'Enter a read-only Cypher query.').max(4000),
+    params: z.record(z.string(), z.unknown()).optional(),
+    maxRows: z.number().int().min(1).max(200).optional(),
+  })
+  .strict();
 
 function parseIncludeProposed(value: unknown): boolean {
   if (value === undefined || value === '' || value === 'false') return false;
@@ -73,6 +80,10 @@ export function createApp(store: RippleStore) {
   app.get('/api/evidence/:id', (req, res) => res.json(store.getEvidence(req.params.id)));
   app.get('/api/changes', (req, res) => res.json(readChanges(store, req.query)));
   app.get('/api/changes/:id', (req, res) => res.json(store.getChange(req.params.id)));
+  app.post('/api/cypher/query', (req, res) => {
+    const input = cypherQueryInput.parse(req.body);
+    res.json(store.queryReadOnly(input.cypher, input.params ?? {}, input.maxRows ?? 50));
+  });
   // All store calls are synchronous; no await may interleave a transaction on this connection.
   app.post('/api/cases/:caseName/load', (req, res) =>
     res.status(201).json(loadCuratedCase(store, ingestion, req.params.caseName)),

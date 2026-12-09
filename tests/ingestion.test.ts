@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
+import { WORKSPACE_LIMITS } from '../shared/limits.js';
 import { RippleStore } from '../server/store.js';
 import { Ingestion } from '../server/ingestion.js';
 import { createApp } from '../server/app.js';
@@ -302,7 +303,7 @@ test('ingestion HTTP validation, size limits and cross-origin protections', asyn
       ).status,
       400,
     );
-    for (let i = store.workspace().sources.length; i < 50; i++)
+    for (let i = store.workspace().sources.length; i < WORKSPACE_LIMITS.sources; i++)
       store.query(
         'CREATE (:SourceVersion {id:$id, documentId:$id, version:$v, title:$title, text:$text, hash:$hash})',
         { id: randomUUID(), v: '1', title: 'limit', text: 'text', hash: digest('text') },

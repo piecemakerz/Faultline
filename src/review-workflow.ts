@@ -205,7 +205,7 @@ export function buildDecisionBrief(
     ]),
     ...result.warnings.map((warning) => `- ${text(t(warning))}`),
     t(
-      'Generated locally by Ripple from the preserved change snapshot and saved reviews. No AI-written rationale.',
+      'Generated locally by Faultline from the preserved change snapshot and saved reviews. No AI-written rationale.',
     ),
     '',
   );

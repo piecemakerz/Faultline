@@ -1,6 +1,8 @@
 import { isStaticPreview, staticApi } from './static-preview.js';
+import { isWasmWorkbench, wasmApi } from './wasm-client.js';
 
 export async function api<T>(url: string, init?: RequestInit): Promise<T> {
+  if (isWasmWorkbench()) return wasmApi<T>(url, init);
   if (isStaticPreview()) return staticApi<T>(url, init);
   const response = await fetch(url, {
     ...init,

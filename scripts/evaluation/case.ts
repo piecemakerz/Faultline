@@ -15,7 +15,7 @@ const schema = z.object({
         .string()
         .regex(/^[a-f0-9]{40}$/)
         .nullable(),
-      license: z.enum(['MIT', 'CC-BY-3.0']),
+      license: z.enum(['MIT', 'CC-BY-3.0', 'Apache-2.0']),
       url: z.url().optional(),
       attribution: z.string().min(1).optional(),
       start: z.number().int().nonnegative(),
@@ -30,6 +30,7 @@ const schema = z.object({
       kind: z.enum(['Assumption', 'Decision', 'Task']),
       title: z.string(),
       body: z.string(),
+      owner: z.string().min(1).max(100).optional(),
       evidence,
     }),
   ),
@@ -71,8 +72,11 @@ export function validateCase(input: unknown): EvaluationCase {
   for (const source of value.sources) {
     if (digest(source.text) !== source.hash || source.end - source.start !== source.text.length)
       throw new Error(`Source integrity failed: ${source.key}`);
-    if (source.license === 'CC-BY-3.0' && (!source.url || !source.attribution))
-      throw new Error('CC BY sources require an original URL and attribution');
+    if (
+      (source.license === 'CC-BY-3.0' || source.license === 'Apache-2.0') &&
+      (!source.url || !source.attribution)
+    )
+      throw new Error('Attributed external sources require an original URL and attribution');
   }
   const itemKeys = new Set(value.items.map((i) => i.key));
   for (const key of [
@@ -124,7 +128,12 @@ export function validateCase(input: unknown): EvaluationCase {
     throw new Error('Proposal needs a gold query containing the review item');
   return value;
 }
-export const caseNames = ['async-owner', 'semver-deprecation', 'ripple-review-contract'] as const;
+export const caseNames = [
+  'async-owner',
+  'semver-deprecation',
+  'ripple-review-contract',
+  'otel-spec-corpus',
+] as const;
 export type CaseName = (typeof caseNames)[number];
 export function loadCase(name: string = 'async-owner') {
   if (!caseNames.includes(name as CaseName)) throw new Error(`Unknown evaluation case: ${name}`);

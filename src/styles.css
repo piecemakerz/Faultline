@@ -165,6 +165,14 @@ svg {
   position: relative;
   display: inline-block;
 }
+.brand-symbol-faultline {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
 .brand-symbol i {
   position: absolute;
   top: 3px;

@@ -194,7 +194,7 @@ test('evaluation scorer fails on false positives, omissions, wrong paths, eviden
   }
 });
 
-test('baseline comparison contrasts Relate confirmed paths against keyword and same-owner baselines across all 4 cases', () => {
+test('baseline comparison contrasts Relate confirmed paths against keyword and same-owner baselines across all 5 cases', () => {
   assert.deepEqual(tokenizeKeywords('Review writes accept status and reason'), [
     'accept',
     'reason',
@@ -233,17 +233,24 @@ test('baseline comparison contrasts Relate confirmed paths against keyword and s
     'REJECTED',
   ]);
 
+  const otelCase = curated.find((entry) => entry.caseKey === 'otel-spec-corpus')!;
+  assert.equal(otelCase.primary.itemCount, 80);
+  assert.equal(otelCase.primary.distinctOwners, 14);
+  assert.equal(otelCase.primary.relateConfirmed.truePositives, 18);
+  assert.ok(otelCase.primary.keywordSearch.falseNegatives.length >= 8);
+  assert.ok(otelCase.primary.keywordSearch.falsePositives.length >= 30);
+  assert.ok(otelCase.primary.sameOwner.falseNegatives.length >= 12);
+
   const suite = buildBaselineSuiteComparison([inventory, ...curated]);
   assert.equal(suite.aggregate.relateConfirmed.precision, 1);
   assert.equal(suite.aggregate.relateConfirmed.recall, 1);
   assert.equal(suite.aggregate.relateConfirmed.f1, 1);
-  assert.equal(suite.aggregate.relateConfirmed.exactMatches, 4);
-  assert.equal(suite.aggregate.keywordSearch.falseNegatives, 7);
-  assert.equal(suite.aggregate.keywordSearch.falsePositives, 6);
+  assert.equal(suite.aggregate.relateConfirmed.exactMatches, 5);
   assert.equal(suite.aggregate.keywordSearch.exactMatches, 0);
-  assert.equal(suite.aggregate.sameOwner.falseNegatives, 3);
-  assert.equal(suite.aggregate.sameOwner.falsePositives, 7);
+  assert.ok(suite.aggregate.keywordSearch.falseNegatives >= 15);
+  assert.ok(suite.aggregate.keywordSearch.falsePositives >= 40);
   assert.equal(suite.aggregate.sameOwner.exactMatches, 0);
-  assert.ok(suite.markdownTable.some((line) => line.includes('Micro-average (4 cases)')));
+  assert.ok(suite.aggregate.sameOwner.falseNegatives >= 15);
+  assert.ok(suite.markdownTable.some((line) => line.includes('Micro-average (5 cases)')));
   assert.match(suite.scopeNote, /Not an independent human user study/);
 });

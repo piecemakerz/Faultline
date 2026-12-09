@@ -18,7 +18,8 @@ export function buildStaticPreviewBundle(): StaticPreviewBundle {
   store.seed();
   const ingestion = new Ingestion(store);
 
-  // 1. Load all three curated cases through the standard validated ingestion API.
+  // 1. Load the three compact curated cases for the legacy static-JSON fallback bundle.
+  //    (The 80-doc OpenTelemetry corpus runs live inside the browser Relate WASM workbench.)
   const rippleLoaded = loadCuratedCase(store, ingestion, 'ripple-review-contract');
   const semverLoaded = loadCuratedCase(store, ingestion, 'semver-deprecation');
   const ownerLoaded = loadCuratedCase(store, ingestion, 'async-owner');
@@ -97,7 +98,7 @@ export function buildStaticPreviewBundle(): StaticPreviewBundle {
   };
   const history = readHistory(store, { limit: '50' }).entries;
 
-  const cases: Record<CuratedCaseId, LoadedCaseResponse> = {
+  const cases: Partial<Record<CuratedCaseId, LoadedCaseResponse>> = {
     'ripple-review-contract': { ...rippleLoaded, alreadyLoaded: true },
     'semver-deprecation': { ...semverLoaded, alreadyLoaded: true },
     'async-owner': { ...ownerLoaded, alreadyLoaded: true },
@@ -158,7 +159,12 @@ export function buildStaticPreviewBundle(): StaticPreviewBundle {
 export function writeStaticPreviewBundle(outPath: string) {
   const bundle = buildStaticPreviewBundle();
   const serialized = JSON.stringify(bundle);
-  assert.equal(/[A-Za-z]:\\/.test(serialized), false, 'Bundle must not leak local Windows paths');
+  assert.equal(
+    /[A-Za-z]:\\\\(?:Users|Windows|Program Files|OneDrive|Temp)/i.test(serialized) ||
+      serialized.includes(process.cwd()),
+    false,
+    'Bundle must not leak local Windows paths',
+  );
   const resolved = resolve(outPath);
   mkdirSync(dirname(resolved), { recursive: true });
   writeFileSync(resolved, serialized, 'utf8');

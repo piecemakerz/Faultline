@@ -1,4 +1,15 @@
-# Ripple execution plan
+# Faultline (formerly Ripple) execution plan
+
+## D27/D28 D-3 competitiveness upgrades & Faultline rebrand — 2026-12-09
+
+1. [complete] Recorded competitive analysis across 301 Devpost submissions & 28 competitor repositories plus D27/D28/X27 learning entries.
+2. [complete] Extracted runtime-neutral `RelateDriver` / `RippleStoreCore` / `readInsights`, optimized `IMPACT_QUERY`/`UPSTREAM_QUERY` (~100× faster via inline `{status:'confirmed'}` filter) and `readInsights()` (single-query BFS), and kept local native backend pinned on `@relate/relate@1.0.1`.
+3. [complete] Built deterministic bulk Markdown/Spec folder importer (`shared/corpus-importer.ts`, `scripts/import-folder.ts`, `npm run import:folder`) and 80-document CNCF OpenTelemetry Specification corpus (`evaluation/otel-spec-corpus.json`, frozen read-only `examples/otel-spec-corpus.rl`, 14 SIG owners, 18 impacts across 6 SIGs up to 5 hops).
+4. [complete] Embedded pinned `@relate/relate-wasm@1.6.0` in a dedicated browser Web Worker (`src/wasm-worker.ts`, `src/wasm-driver.ts`, `src/wasm-router.ts`, `src/wasm-client.ts`) for `npm run build:pages`, added **Live Cypher console (read-only)** (`src/RelateInspector.tsx` + native `POST /api/cypher/query`), and rebranded all user-facing UI, SVG favicon/header mark, EN/KO catalogs, and docs to **Faultline**.
+5. [complete] Built reproducible live stdio MCP vs flat search comparison (`scripts/mcp-compare.ts`, `npm run mcp:compare`, `docs/MCP_COMPARISON.md`) and wired it into `.github/workflows/verify.yml`.
+6. [complete] Passed full local verification (`npm run verify` **111/111**, `doctor`, `evaluate`, `mcp:smoke`, `mcp:compare`, `build:pages`) and real Chrome desktop/390px browser QA on both `/Ripple/` live WASM and isolated local native Express (catching and fixing OTel frontmatter/TOC prose extraction and 390px Cypher console grid clipping).
+
+Next (awaiting user approval for external publication before **2026-12-12 11:00 KST**): commit & push to `origin/main` → verify 3-OS GitHub Actions + live GitHub Pages WASM deployment → publish `v0.3.0-hackathon` GitHub release → re-record Faultline demo video (`docs/DEMO_SCRIPT.md`) → update Devpost (`ripple-hdcfi9`) and re-freeze `docs/learning/RETROSPECTIVE.md`. Independent human user studies (X05–X09) remain uncollected (`0` participants, confirmed unavailable).
 
 ## Track B demo video, Devpost submission & documentation freeze (D26) — 2026-12-05
 

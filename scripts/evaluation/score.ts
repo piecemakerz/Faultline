@@ -181,7 +181,7 @@ export function compareCaseBaselines(
     key: item.key,
     title: item.title,
     body: item.body,
-    owner: defaultOwner,
+    owner: item.owner ?? defaultOwner,
   }));
   const queries = fixture.queries.map((query) => {
     const expected = [...new Set(query.paths.map((path) => path[0]))];
@@ -271,7 +271,7 @@ export function buildBaselineSuiteComparison(
   ];
   return {
     scopeNote:
-      'Deterministic comparison on the 3 curated evaluation fixtures plus the built-in synthetic inventory sample. Curated fixtures assign one maintainer owner across all items; keyword search matches non-stopword target-title terms against candidate titles and bodies. Not an independent human user study or real-team time-saving measurement.',
+      'Deterministic comparison on the 4 evaluation fixtures (including the 80-document OpenTelemetry Specification corpus with 14 SIG owners) plus the built-in synthetic inventory sample. Three smaller fixtures share one maintainer owner; keyword search matches non-stopword target-title terms against candidate titles and bodies. Not an independent human user study or real-team time-saving measurement.',
     cases,
     aggregate,
     markdownTable,

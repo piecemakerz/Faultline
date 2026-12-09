@@ -1,5 +1,41 @@
 # Ripple 의사결정 기록
 
+## D29 Faultline D-3 업그레이드 공개 반영: main 푸시·3-OS CI·라이브 WASM Pages·v0.3.0-hackathon 릴리스 — 2026-12-09
+
+- **사용자 결정:** 2026-12-09 D27·D28 로컬 검증 완료(`npm run verify` 111/111, `doctor`, `evaluate`, `mcp:smoke`, `mcp:compare`, `build:pages`, 실제 Chrome 데스크톱/390px QA 0 오류) 후 사용자가 Track A 공개 실행(`main` 커밋·푸시, 3-OS GitHub Actions 확인, GitHub Pages 라이브 Relate WASM 배포 및 실제 공개 브라우저 확인, `v0.3.0-hackathon` 릴리스 발행)을 명시적으로 승인했다.
+- **근거:** 원격 `origin/main`과 공개 Pages(`https://piecemakerz.github.io/Ripple/`)는 아직 D25/D26 시점(`v0.2.0-hackathon`, `c4f8225`, 정적 읽기 전용 JSON 프리뷰, 구 브랜드 `Ripple`)에 머물러 있다. 마감(`2026-12-12 11:00 KST`) 전 Linux/macOS/Windows 3-OS 클린 `npm ci` + `mcp:compare` + 실 `@relate/relate-wasm@1.6.0` 라이브 Pages 동작을 공개 검증하고, 새 릴리스(`v0.3.0-hackathon`)로 80문서 OpenTelemetry `.rl` 포함 심사용 아티팩트를 제공해야 한다.
+- **비교한 대안:** 별도 브랜치/초안 PR로만 올리는 대안은 `main` 푸시 트리거 기반 GitHub Pages 라이브 WASM 배포와 심사자 기본 클론 경로를 지연시키므로, 기존 `v0.1.0-hackathon.20261126` 및 `v0.2.0-hackathon` 태그는 그대로 보존한 채 `main`에 깔끔히 반영하고 새 태그 `v0.3.0-hackathon`을 발행한다.
+- **기대 결과·비용·경계:** `ubuntu-latest`·`macos-latest`·`windows-latest` 3-OS `Verify` 워크플로 전체 통과(`111/111` + `mcp:compare`), GitHub Pages(`https://piecemakerz.github.io/Ripple/`) 비로그인 브라우저에서 실제 `@relate/relate-wasm@1.6.0` 부팅·80문서 OpenTelemetry·Live Cypher 콘솔(쓰기 차단 포함)·인터랙티브 Apply/Review 저장 동작 확인, 그리고 `v0.3.0-hackathon` 첨부 4종(`faultline-otel-spec-corpus.rl`, `faultline-ripple-review-contract.rl`, 심사용 번들 ZIP, `SHA256SUMS.txt`)의 비인증 HTTP 200·SHA-256 일치를 검증한다. 활성 사용자 DB·`.env`·`dist/`·`dist-pages/`·`.runtime/`은 커밋하지 않는다. 데모 영상 재제작, Devpost 수정, `RETROSPECTIVE.md` 재동결은 Track B로 이어지며, 독립 인간 사용자 관찰(X05–X09)은 0명 상태를 유지한다.
+- **재검토 조건:** 3-OS CI(특히 macOS/Linux의 `@relate/relate-wasm` 또는 `mcp:compare`) 또는 라이브 GitHub Pages WASM 로딩(`/Ripple/` 하위 경로·MIME 타입·Worker 로딩)에서 오류가 발생하면 원인을 수정해 재통과시킨 정확한 커밋에 `v0.3.0-hackathon` 태그를 고정한다.
+
+## D28 브랜드 리네임(`Faultline`) 및 신규 데모 영상 재제작 확정 — 2026-12-09
+
+- **사용자 결정:** 2026-12-09 Devpost 갤러리 301개 전수 조사에서 동명 `Ripple` 3개(유사명 포함 8개)의 이름 충돌이 확인됨에 따라, 모든 301개 Devpost 제출작 및 473개 GitHub 저장소와 0건 중복인 **`Faultline`**으로 브랜드를 리네임하고, 새 브랜드·브라우저 라이브 `@relate/relate-wasm`·OpenTelemetry 80문서 코퍼스에 맞춰 데모 영상도 마감 전 재제작하기로 확정했다.
+- **근거:** 단층선(`Faultline`)은 하나의 전제가 움직일 때 단층선을 따라 연쇄적으로 흔들리는 다단계 파급 경로와 불변 원문 근거선(Line), 그리고 인간 검토 판단 원장의 정체성을 한 단어로 전달하며, 301개 갤러리에서 유일하다.
+- **호환성 경계:** 기존 105개 테스트, 기존 `.rl`·디렉터리 스키마(`:RippleMeta`), 내부 평가 케이스 ID(`ripple-review-contract`), MCP 도구 호환 이름, 로컬 저장소 경로 기본값은 무손상 호환을 유지하고, 사용자 대면 브랜드(UI 헤더·타이틀·번역 카탈로그·Decision Brief·README·Devpost·신규 영상·썸네일)를 `Faultline`으로 통일한다.
+
+### D27·D28 로컬 실행 후 관측 — 2026-12-09
+
+- **브라우저 `@relate/relate-wasm@1.6.0` & Live Cypher 콘솔:** 스파이크 통과 후 `RelateDriver` / `RippleStoreCore` 분리와 Web Worker 기반 `WasmRelateDriver`·`wasm-router` 구현을 완료했다(로컬 백엔드는 `@relate/relate@1.0.1` 고정 유지). `IMPACT_QUERY`의 `{status:'confirmed'}` 인라인 필터로 80문서 탐색을 `1,099 ms → ~10–12 ms`(약 100배) 단축했고, `readInsights()`를 단일 확정 간선 쿼리 + BFS로 전환해 30초 초과 타임아웃을 `~10–30 ms`로 해소했다. `npm run build:pages`는 `relate_bg-*.wasm`(3.51 MB gzip)과 `cases-bundle.json`(533 KB)을 생성하며, 읽기 전용 Cypher 콘솔은 WASM 엔진 `{ readOnly: true }` 및 네이티브 `EXPLAIN` 이중 가드로 `CREATE` 쓰기를 차단한다.
+- **대규모 공개 코퍼스 & MCP 실증:** `shared/corpus-importer.ts`·`scripts/import-folder.ts`를 구현하고 CNCF OpenTelemetry Specification 80문서(Apache-2.0, 14 SIG, 18개 영향·5-hop·6개 SIG·61개 비영향 제외) 사례와 `examples/otel-spec-corpus.rl`(7,389,184 B)을 추가했다. `scripts/mcp-compare.ts`(`npm run mcp:compare`)로 실제 stdio JSON-RPC 2.0 대조 리포트(`docs/MCP_COMPARISON.md`)를 자동 생성하고 CI에 편입했다.
+- **리네임 & 검증 결과:** 사용자 대면 브랜드·SVG 파비콘/헤더 마크·EN/KO 카탈로그·문서를 `Faultline`으로 통일했다. `npm run verify` **111/111**, `doctor`, `evaluate`(5사례 마이크로 평균 Relate 1.00/1.00 vs 키워드 0.31/0.57 vs 동일 담당자 0.65/0.49), `mcp:smoke`, `mcp:compare`, `build:pages`, 그리고 실제 Chrome CDP 데스크톱(1280×900)·모바일(390×844) QA(0 콘솔/HTTP 오류, OTel 프론트매터 요약 누출 및 390px Cypher 콘솔 잘림 2건 발견·수정 포함)를 통과했다.
+- **미완료·경계:** 원격 `git commit`/`push`, 3-OS CI·GitHub Pages WASM 배포, `v0.3.0-hackathon` 릴리스, `Faultline` 데모 영상 재제작, Devpost 수정 및 `RETROSPECTIVE.md` 재동결은 사용자 승인 대기 중이다. 독립 인간 사용자 테스트(X05–X09)는 0명(미수집) 상태를 정직하게 유지한다.
+
+## D27 마감 D-3 경쟁력 보강: 브라우저 Relate WASM 인터랙티브 워크벤치·대규모 공개 ADR 코퍼스 일괄 임포트·MCP 실증·포지셔닝 정비 — 2026-12-09
+
+- **사용자 결정:** 2026-12-09(마감 D-3) 공개 갤러리 301개 제출작과 핵심 경쟁작 28개 저장소·15개 실제 소스코드 비교 분석 결과를 바탕으로, 추천 조합(옵션 B 핵심 + 옵션 A 포지셔닝)을 승인했다. 독립 인간 사용자 관찰(옵션 C, X05–X09)은 여건상 불가해 미수집 상태를 정직하게 유지한다.
+- **근거:** 2026-12-09 기준 Devpost 공개 제출작이 301개(참가자 1,669명)로 증가했고 Top 3 경쟁권(`Precedent`, `GoNoGo`, `Groundwork`, `Rulegate`, `Dropnet`, `TaintGraph`, `ChokePoint`, `Release Check`, `Kept` 등)은 (1) 클릭 즉시 브라우저에서 실행되는 실제 `@relate/relate-wasm` 라이브 엔진, (2) 수십~수만 노드 규모의 실세계 공개 데이터 자동 인덱싱, (3) 재현 가능한 에이전트 MCP 세션 비교를 갖추고 있다. 또한 갤러리에 동명 `Ripple` 제출작이 총 3개(유사명 8개) 확인됐다. 현재 Ripple의 GitHub Pages는 정적 JSON 읽기 전용 프리뷰(`403 READ_ONLY_PREVIEW`)여서 심사자가 클릭만으로 핵심 강점(`Apply`, `Keep/Revise/Defer`, `Quick draft scan`, 라이브 Cypher)을 체험할 수 없으며, 기존 4개 사례는 6~9노드 소규모 큐레이션이다.
+- **비교한 대안 및 배제 범위:**
+  - _현상 동결(옵션 A 단독):_ 리스크는 0이지만 1관문(라이브 WASM 체험)과 2관문(6노드 규모 한계)의 구조적 격차가 그대로 남는다.
+  - _백엔드 `@relate/relate@1.0.1` → `1.6.0` 전면 교체:_ 3-OS CI 105/105 통과 및 `.rl`/WAL 호환성 검증 리스크가 커서 백엔드는 검증된 `1.0.1`을 유지하고, 브라우저 WASM 레이어(`@relate/relate-wasm`)만 독립 스파이크 후 도입한다.
+  - _유료 LLM API 키 의존 자동 추출 / 독립 인간 사용자 시뮬레이션:_ 무키 재현성 원칙과 정직성 원칙에 반하므로 배제한다.
+- **선택안:**
+  1. **브라우저 `@relate/relate-wasm` 인터랙티브 Pages 워크벤치 + Live Read-Only Cypher 콘솔:** 1–2시간 스파이크로 `@relate/relate-wasm` 호환성과 쿼리 동작을 먼저 검증한 뒤, 얇은 드라이버 계층을 통해 기존 `RippleStore`/`Ingestion`/`History`/`Changes`/`Insights` 로직을 Web Worker 내 실제 Relate WASM에서 실행한다. 기존 정적 스냅샷 경로를 대체하되 스파이크 실패 시 정적 프리뷰로 안전 폴백한다.
+  2. **폴더 일괄 Markdown/ADR 임포터 & 대규모 실세계 공개 ADR 코퍼스 사례(50~150노드, 3~4 hop):** 라이선스가 명확한 공개 오픈소스 프로젝트의 실제 ADR 문서군(경쟁작 `Precedent`의 `relatedb/relate` ADR과 중복되지 않는 별도 유명 공개 코퍼스)을 결정적 규칙 기반 파서로 자동 추출해 `.rl` 예제와 `npm run evaluate` 기준선 비교에 추가하고, 워크스페이스 상한을 안전 범위로 상향한다.
+  3. **재현 가능한 MCP 세션 비교/트랜스크립트 및 동명이인 차별화:** 실제 MCP stdio 호출로 2+ hop 파급과 이전 인간 리뷰(`Defer` 이유) 전달을 검증·기록하고, Devpost/README 첫 문단에서 코드 호출 그래프형 동명 `Ripple`들과의 차이를 선명히 제시한다.
+- **기대 결과·비용·불확실성:** 기존 105개 테스트와 핵심 불변 조건(`downstream -[:DEPENDS_ON]-> upstream`, 확정 간선 전용 기본 `impact`/`applyChange`, 불변 UTF-16 근거, 단일 쓰기 소유자, EN/KO 일치, 무키 재현성)을 유지하면서 Relate 활용(30점), 유용성(20점), 문서·재현성(15점)의 가장 큰 격차를 줄인다. `@relate/relate-wasm`을 정확한 버전으로 pin해 `package.json`/`package-lock.json`에 추가하는 의존성·번들 크기 비용(약 2.5–3 MB gzip WASM)이 들며, 마감 24시간 전(2026-12-11 11:00 KST)을 코드 동결선으로 삼는다. 독립 인간 사용자 검증(X05–X09) 부재와 Top 3 수상 불확실성은 그대로 남는다.
+- **재검토 조건:** `@relate/relate-wasm` 스파이크에서 Cypher 문법/트랜잭션/브라우저 로딩 오류가 해결 불가하면 Pages는 기존 정적 프리뷰를 유지하고 2·3번 과제만 진행한다. 3-OS CI 또는 기존 `verify`/`doctor`/`mcp:smoke` 회귀가 발생하면 즉시 원인을 수정하거나 스코프를 축소하며, 12/11 11:00 KST 전까지 안정화되지 않은 변경은 공개 릴리스에 포함하지 않는다.
+
 ## D26 Track B 데모 영상·대표 썸네일·Devpost 제출 및 README 정합 — 2026-12-05
 
 - **사용자 결정:** 참가자가 Google AI Studio(`Gemini 3.8 Flash TTS`, `Fola`, Temperature `0.7`)로 6개 장면의 영문 내레이션을 직접 생성해 제공하고, 오프닝에 Ripple 소개 훅(7.6초)을 추가해 1080p 영상을 재렌더링한 뒤 YouTube 공개 업로드(`https://youtu.be/CcgasE5jW00`) 및 Devpost 최종 제출(`https://devpost.com/software/ripple-hdcfi9`)을 완료했다. 이어서 Devpost 점검에서 누락이 확인된 `AI & Third-Party Disclosures` 섹션을 반영하고, 저장소 README 정합 및 회고 동결을 승인했다.

@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { newUuid } from '../shared/crypto-utils.js';
+import { WORKSPACE_LIMITS } from '../shared/limits.js';
 import type {
   Candidate,
   DependencyRecord,
@@ -7,8 +9,7 @@ import type {
   Proposal,
   SourceVersion,
 } from '../shared/types.js';
-import type { RippleStore } from './store.js';
-import { randomUUID } from 'node:crypto';
+import type { RippleStoreCore } from './store-core.js';
 import { digest, validateEvidence } from './sample.js';
 import { AppError } from './errors.js';
 
@@ -17,7 +18,7 @@ const requestId = z.uuid();
 const text = z
   .string()
   .min(1)
-  .max(20000)
+  .max(WORKSPACE_LIMITS.maxSourceText)
   .refine((s) => !!s.trim(), 'Enter document text.');
 export const sourceInput = z
   .object({
@@ -79,7 +80,7 @@ export const proposalInput = z
 
 const properties = <T>(value: unknown) => (value as { properties: T }).properties;
 export class Ingestion {
-  constructor(private store: RippleStore) {}
+  constructor(private store: RippleStoreCore) {}
   private mutate<T>(operation: string, input: { requestId: string }, work: () => T): T {
     const s = this.store;
     return s.transaction(() => {
@@ -125,7 +126,7 @@ export class Ingestion {
       id: input.sourceId,
     }).rows[0];
     if (!row) throw new AppError(404, 'SOURCE_NOT_FOUND', 'Select a saved source version.');
-    const value = { id: randomUUID(), ...input };
+    const value = { id: newUuid(), ...input };
     try {
       validateEvidence(value, properties<SourceVersion>(row.s));
     } catch {
@@ -146,12 +147,15 @@ export class Ingestion {
   source(raw: unknown): SourceVersion {
     const input = sourceInput.parse(raw);
     return this.mutate('source', input, () => {
-      this.limit('SourceVersion', 50);
+      this.limit('SourceVersion', WORKSPACE_LIMITS.sources);
       const previous = input.documentId
         ? this.store
-            .query('MATCH (s:SourceVersion {documentId:$id}) RETURN s LIMIT 51', {
-              id: input.documentId,
-            })
+            .query(
+              `MATCH (s:SourceVersion {documentId:$id}) RETURN s LIMIT ${WORKSPACE_LIMITS.sources + 1}`,
+              {
+                id: input.documentId,
+              },
+            )
             .rows.map((r) => properties<SourceVersion>(r.s))
         : [];
       if (input.documentId && !previous.length)
@@ -171,8 +175,8 @@ export class Ingestion {
           'A newer source version exists. Reload before saving another version.',
         );
       const value: SourceVersion = {
-        id: randomUUID(),
-        documentId: input.documentId ?? randomUUID(),
+        id: newUuid(),
+        documentId: input.documentId ?? newUuid(),
         version: String(latest + 1),
         title: input.title,
         text: input.text,
@@ -185,10 +189,10 @@ export class Ingestion {
   item(raw: unknown): Item {
     const input = itemInput.parse(raw);
     return this.mutate('item', input, () => {
-      this.limit('Item', 100);
+      this.limit('Item', WORKSPACE_LIMITS.items);
       const e = this.saveEvidence(input.evidence);
       const value: Item = {
-        id: `I-${randomUUID().slice(0, 8)}`,
+        id: `I-${newUuid().slice(0, 8)}`,
         kind: input.kind,
         title: input.title,
         body: input.body,
@@ -214,11 +218,15 @@ export class Ingestion {
         throw new AppError(422, 'SELF_DEPENDENCY', 'Choose two different items.');
       this.revision(input.from, input.fromRevision);
       this.revision(input.to, input.toRevision);
-      if (this.store.query('MATCH ()-[r:DEPENDS_ON]->() RETURN r.id LIMIT 200').rows.length >= 200)
+      if (
+        this.store.query(
+          `MATCH ()-[r:DEPENDS_ON]->() RETURN r.id LIMIT ${WORKSPACE_LIMITS.dependencies}`,
+        ).rows.length >= WORKSPACE_LIMITS.dependencies
+      )
         throw new AppError(
           422,
           'WORKSPACE_LIMIT',
-          'This workspace supports up to 200 dependency records.',
+          `This workspace supports up to ${WORKSPACE_LIMITS.dependencies} dependency records.`,
         );
       if (
         this.store.query(
@@ -233,7 +241,7 @@ export class Ingestion {
         );
       const e = this.saveEvidence(input.evidence);
       const value: Candidate = {
-        id: randomUUID(),
+        id: newUuid(),
         from: input.from,
         to: input.to,
         fromRevision: input.fromRevision,
@@ -293,11 +301,15 @@ export class Ingestion {
         throw new AppError(422, 'SELF_DEPENDENCY', 'Choose two different items.');
       this.revision(input.from, input.fromRevision);
       this.revision(input.to, input.toRevision);
-      if (this.store.query('MATCH ()-[r:DEPENDS_ON]->() RETURN r.id LIMIT 200').rows.length >= 200)
+      if (
+        this.store.query(
+          `MATCH ()-[r:DEPENDS_ON]->() RETURN r.id LIMIT ${WORKSPACE_LIMITS.dependencies}`,
+        ).rows.length >= WORKSPACE_LIMITS.dependencies
+      )
         throw new AppError(
           422,
           'WORKSPACE_LIMIT',
-          'This workspace supports up to 200 dependency records, including history.',
+          `This workspace supports up to ${WORKSPACE_LIMITS.dependencies} dependency records, including history.`,
         );
       if (
         this.store.query(
@@ -323,7 +335,7 @@ export class Ingestion {
         throw new AppError(409, 'NO_CHANGE', 'Change the endpoints or select different evidence.');
       const saved = this.saveEvidence(e);
       const value = {
-        id: randomUUID(),
+        id: newUuid(),
         from: input.from,
         to: input.to,
         fromRevision: input.fromRevision,
@@ -350,13 +362,13 @@ export class Ingestion {
   proposal(raw: unknown): Proposal {
     const input = proposalInput.parse(raw);
     return this.mutate('proposal', input, () => {
-      this.limit('Proposal', 100);
+      this.limit('Proposal', WORKSPACE_LIMITS.proposals);
       const item = this.revision(input.itemId, input.expectedRevision);
       if (item.body === input.after)
         throw new AppError(409, 'NO_CHANGE', 'Enter an updated item description.');
       const e = this.saveEvidence(input.evidence);
       const value: Proposal = {
-        id: randomUUID(),
+        id: newUuid(),
         itemId: item.id,
         title: item.title,
         after: input.after,

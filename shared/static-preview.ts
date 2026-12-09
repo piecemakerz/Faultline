@@ -33,5 +33,5 @@ export interface StaticPreviewBundle {
   evidences: Record<string, EvidenceDetail>;
   changes: Record<string, ChangeDetail>;
   history: HistoryEntry[];
-  cases: Record<CuratedCaseId, LoadedCaseResponse>;
+  cases: Partial<Record<CuratedCaseId, LoadedCaseResponse>>;
 }

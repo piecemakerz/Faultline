@@ -1,6 +1,7 @@
 import { z } from 'zod';
+import { decodeBase64Url, encodeBase64Url } from '../shared/crypto-utils.js';
 import type { ChangePage, ChangeSummary } from '../shared/types.js';
-import type { RippleStore } from './store.js';
+import type { RippleStoreCore } from './store-core.js';
 import { AppError } from './errors.js';
 
 const cursorSchema = z
@@ -26,15 +27,13 @@ const inputSchema = z
   })
   .strict();
 
-export function readChanges(store: RippleStore, raw: unknown = {}): ChangePage {
+export function readChanges(store: RippleStoreCore, raw: unknown = {}): ChangePage {
   const input = inputSchema.parse(raw);
   const limit = input.limit ?? 25;
   let cursor: z.infer<typeof cursorSchema> | undefined;
   if (input.cursor) {
     try {
-      cursor = cursorSchema.parse(
-        JSON.parse(Buffer.from(input.cursor, 'base64url').toString('utf8')),
-      );
+      cursor = cursorSchema.parse(JSON.parse(decodeBase64Url(input.cursor)));
     } catch {
       throw new AppError(400, 'INVALID_CURSOR', 'Invalid change cursor. Refresh the change list.');
     }
@@ -59,9 +58,7 @@ ORDER BY c.createdAt DESC, c.id DESC LIMIT $take`,
     pageSize: limit,
     nextCursor:
       rows.length > limit && last
-        ? Buffer.from(JSON.stringify({ createdAt: last.createdAt, id: last.id })).toString(
-            'base64url',
-          )
+        ? encodeBase64Url(JSON.stringify({ createdAt: last.createdAt, id: last.id }))
         : null,
   };
 }

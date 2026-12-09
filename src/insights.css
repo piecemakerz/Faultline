@@ -4,6 +4,8 @@
   border: 1px solid #dce2e5;
   border-radius: 10px;
   background: #ffffff;
+  min-width: 0;
+  max-width: 100%;
 }
 .relate-inspector > summary {
   display: flex;
@@ -29,7 +31,13 @@
   padding: 12px 14px 14px;
   border-top: 1px solid #eef2f4;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
+  min-width: 0;
+}
+.relate-inspector-body > * {
+  min-width: 0;
+  max-width: 100%;
 }
 .relate-phase-strip {
   display: flex;
@@ -54,6 +62,10 @@
 .relate-cypher-head svg {
   color: #235c61;
 }
+.relate-cypher-block {
+  min-width: 0;
+  max-width: 100%;
+}
 .relate-cypher-block pre {
   margin: 0;
   padding: 10px 12px;
@@ -61,6 +73,8 @@
   border: 1px solid #dce2e5;
   border-radius: 8px;
   overflow-x: auto;
+  max-width: 100%;
+  box-sizing: border-box;
   font-size: 12px;
   line-height: 1.5;
   color: #202b36;
@@ -708,4 +722,115 @@
   .static-preview-banner {
     padding: 10px 16px;
   }
+}
+
+/* Live Read-Only Cypher Console & Browser Relate WASM Controls */
+.wasm-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid #9ab8bc;
+  background: #ffffff;
+  color: #1c4448;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.wasm-reset-btn:hover {
+  background: #e8f3f3;
+  border-color: #235c61;
+}
+.relate-console-box {
+  border-top: 1px solid #eef2f4;
+  padding-top: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+.relate-console-box > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.relate-console-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.relate-preset-btn {
+  min-height: 28px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #cbd7db;
+  background: #f8fbfb;
+  color: #202b36;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.relate-preset-btn:hover {
+  border-color: #235c61;
+  background: #ebf4f4;
+}
+.relate-console-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #cfd9dd;
+  border-radius: 8px;
+  background: #fafcfd;
+  color: #202b36;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.relate-console-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.relate-console-error {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #d98c7a;
+  background: #fdf2ef;
+  color: #8f2d1b;
+  font-size: 12.5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.relate-console-table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+  border: 1px solid #dce2e5;
+  border-radius: 8px;
+  background: #ffffff;
+}
+.relate-console-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  text-align: left;
+}
+.relate-console-table th,
+.relate-console-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid #edf2f4;
+  vertical-align: top;
+}
+.relate-console-table th {
+  background: #f5f8f9;
+  color: #202b36;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.relate-console-table td {
+  color: #31404c;
+  max-width: 340px;
+  overflow-wrap: anywhere;
 }

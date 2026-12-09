@@ -1,7 +1,7 @@
-import { createHash } from 'node:crypto';
+import { sha256Hex } from '../shared/crypto-utils.js';
 import type { Dependency, Evidence, Item, Proposal, SourceVersion } from '../shared/types.js';
 
-export const digest = (value: string) => createHash('sha256').update(value).digest('hex');
+export const digest = (value: string) => sha256Hex(value);
 const source = (
   id: string,
   documentId: string,

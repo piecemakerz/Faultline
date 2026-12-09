@@ -6,6 +6,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { Database, type NodeValue, type PathValue } from '@relate/relate';
+import { WORKSPACE_LIMITS } from '../shared/limits.js';
 import { createApp } from '../server/app.js';
 import { Ingestion } from '../server/ingestion.js';
 import { loadCuratedCase, readInsights } from '../server/insights.js';
@@ -208,8 +209,9 @@ test('loadCuratedCase preflights workspace capacity and leaves zero partial reco
   const store = new RippleStore(':memory:');
   store.seed();
   const ingestion = new Ingestion(store);
-  // Seed already has 3 sources; add 43 more so 46 sources exist (only 4 slots left, while ripple-review-contract needs 6).
-  for (let i = 0; i < 43; i++) {
+  // Seed already has 3 sources; leave only 4 slots remaining while ripple-review-contract needs 6.
+  const fillTarget = WORKSPACE_LIMITS.sources - 4;
+  for (let i = store.workspace().sources.length; i < fillTarget; i++) {
     ingestion.source({
       requestId: randomUUID(),
       expectedVersion: 0,
@@ -218,7 +220,7 @@ test('loadCuratedCase preflights workspace capacity and leaves zero partial reco
     });
   }
   const beforeCount = store.workspace().sources.length;
-  assert.equal(beforeCount, 46);
+  assert.equal(beforeCount, fillTarget);
   assert.throws(() => {
     loadCuratedCase(store, ingestion, 'ripple-review-contract');
   }, /Not enough SourceVersion capacity/);
@@ -296,7 +298,7 @@ test('bundled examples/ripple-review-contract.rl opens read-only with intact gra
   const afterHash = createHash('sha256').update(readFileSync(rlPath)).digest('hex');
   assert.equal(afterHash, beforeHash, 'Read-only inspection must not mutate bundled .rl bytes');
   const exampleFiles = readdirSync(resolve('examples')).sort();
-  assert.deepEqual(exampleFiles, ['README.md', 'ripple-review-contract.rl']);
+  assert.deepEqual(exampleFiles, ['README.md', 'otel-spec-corpus.rl', 'ripple-review-contract.rl']);
 });
 
 test('What-If preview surfaces proposed SemVer candidates and terminates cycles while keeping default impact and Apply confirmed-only', async () => {

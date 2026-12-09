@@ -1,5 +1,34 @@
 # 가설과 검증 기록
 
+## X29 Track A 공개 반영 검증 계획: 3-OS CI·라이브 WASM GitHub Pages·v0.3.0-hackathon 릴리스 — 2026-12-09
+
+- **연결:** D29 (사용자 명시 승인).
+- **검증 대상 및 성공 기준:**
+  1. **커밋·푸시 청결성:** 비밀·활성 DB·빌드 산출물(`dist/`, `dist-pages/`, `.runtime/`) 없이 `main`에 커밋·푸시되고 `npm run format:check` 및 `git diff --check`를 통과할 것.
+  2. **3-OS GitHub Actions (`Verify`):** `ubuntu-latest`, `macos-latest`, `windows-latest` 3개 OS 모두에서 `npm ci`, `npm run verify`(111/111), `npm run doctor`, `npm run evaluate`, `npm run mcp:smoke`, `npm run mcp:compare`가 초록색 통과할 것.
+  3. **라이브 GitHub Pages (`https://piecemakerz.github.io/Ripple/`):** `.github/workflows/pages.yml` 배포 성공 후 실제 비로그인 브라우저에서 콘솔 오류 0건·HTTP 4xx/5xx 0건으로 `relate_bg-*.wasm`·`wasm-worker-*.js`·`cases-bundle.json`이 로드되고, `Faultline` 브랜드·OpenTelemetry 80문서 맵·Live Cypher 콘솔(읽기 + 쓰기 차단)·라이브 Apply/Save·한국어 전환이 동작할 것.
+  4. **`v0.3.0-hackathon` 릴리스 & 무인증 다운로드:** 3-OS 통과 클린 커밋 기준으로 저장소 외부에 생성한 `.rl` 2종 + 심사용 번들 ZIP(`judge:inspect` 통과) + `SHA256SUMS.txt`를 첨부해 발행하고, 기존 `v0.2.0-hackathon` 불변과 4종 첨부의 비인증 HTTP 200·SHA-256 일치를 확인할 것.
+- **한계 구분:** 공개 배포·3-OS CI·라이브 WASM 접속·무인증 다운로드 통과는 재현성 증거이며, 신규 데모 영상·Devpost 수정·독립 인간 사용자 효용(0명)·수상 결과를 대체하지 않는다.
+- **상태:** 진행 중 (2026-12-09).
+
+## X27 D-3 경쟁력 보강 검증 계획: 브라우저 Relate WASM·대규모 공개 ADR 코퍼스·MCP 세션 비교 — 2026-12-09
+
+- **연결:** D27. 구현 전 사전 검증 계획이며 관측 결과는 완료 후 하단에 추가한다. 독립 인간 사용자 참가자는 0명(미실행 유지)이다.
+- **검증 대상 및 성공 기준:**
+  1. **`@relate/relate-wasm` 스파이크 & 브라우저 인터랙티브 워크벤치:** pin된 `@relate/relate-wasm`이 Node/브라우저 Web Worker에서 `RippleStore`의 전체 스키마·파라미터화 Cypher(`IMPACT_QUERY`, `WHAT_IF_IMPACT_QUERY`, `UPSTREAM_QUERY`, `History`, `Changes`, `Insights`)와 명시적 `BEGIN`/`COMMIT`/`ROLLBACK` 트랜잭션을 통과할 것. `npm run build:pages`로 생성된 `dist-pages/`를 실제 브라우저(데스크톱 1280×900 및 모바일 390×844)에서 열어 **0 콘솔 오류 / 0 HTTP 4xx·5xx**, 사례 전환, `Apply & start review`, `Keep/Revise/Defer` 저장, `What-If` 토글, `Documents` 초안 스캔, 그리고 **Live Read-Only Cypher 콘솔 실행(쓰기 쿼리 거부 포함)**이 실제로 동작할 것.
+  2. **폴더 일괄 ADR 임포터 & 대규모 공개 ADR 코퍼스:** 라이선스·출처가 명시된 공개 오픈소스 ADR 문서군(30개 이상 실제 문서)을 결정적 규칙 파서로 자동 추출해 **50개 이상 항목·3-hop 이상 파급 체인**과 검증된 UTF-16 원문 오프셋을 포함한 사례와 read-only `.rl` 파일을 생성할 것. `npm run evaluate`에서 이 대규모 사례를 포함한 전체 기준선 비교(Relate 확정 경로 vs 키워드/동일 담당자)가 재현 가능하게 통과하고, `.rl` 파일이 별도 프로세스 `{ readOnly: true }`에서 SHA-256 불변성 검증을 통과할 것.
+  3. **재현 가능한 MCP 세션 비교 & 게이트:** `npm run mcp:smoke` 및 신규 MCP 비교 시나리오 검증이 통과하고, 전체 게이트(`npm run verify`, `npm run doctor`, `npm run evaluate`, `npm run build:pages`)가 신규 테스트 포함 0실패로 통과하며, 기존 105개 테스트 및 모든 핵심 불변 조건·EN/KO 번역 일치가 유지될 것.
+- **한계 구분:** 기술·자동화·대규모 공개 코퍼스·브라우저 WASM 검증은 제품 완성도와 재현성 증거이며, 독립 인간 사용자 관찰(X05–X09)·수동 준비 시간 절감 실측·심사 점수나 수상 보장을 대체하지 않는다.
+- **상태:** 로컬 구현·자동 검증·실제 브라우저 QA 완료 (2026-12-09; 원격 푸시·3-OS CI·Pages WASM 배포·릴리스·영상 재제작·Devpost 수정은 승인 대기).
+
+### X27 관측 결과 — 2026-12-09
+
+- **전체 자동·실제 DB 게이트:** `npm run verify` **111/111 통과**(0 실패/스킵; 신규 `tests/wasm-and-corpus.test.ts` 5개 포함 — 실 `@relate/relate-wasm@1.6.0` 워크벤치·OTel 80문서·충돌 방지·엔진 읽기 전용 Cypher·`examples/otel-spec-corpus.rl` SHA-256 불변성·Express `POST /api/cypher/query` 차단 검증), Prettier, strict TypeScript, `ai:doctor`, `relate:context`, Vite 빌드 통과. `npm run doctor`, `npm run evaluate`, `npm run mcp:smoke`(`0.405 ms`), `npm run mcp:compare`, `npm run build:pages`(`cases-bundle.json` 533,261 B, `relate_bg-*.wasm` 3.51 MB gzip) 전부 통과.
+- **대규모 80문서 OpenTelemetry 코퍼스 & 기준선 비교:** `evaluation/otel-spec-corpus.json` 및 `examples/otel-spec-corpus.rl`(7,389,184 B, SHA-256 `8d46b37725f8c45aa5e25ecec47ea5504c80c215b04de185be6593a2f48962ce`)이 `CONFIGURATION_COMMON`에서 6개 SIG에 걸친 **18개 영향 대상(37경로, 5-hop)**을 정확히 탐색하고 61개 비영향 스펙을 제외했다(`10–13 ms`; What-If 미확정 포함 시 `35`개, `~60–68 ms`). 5사례 마이크로 평균: Relate 확정 경로 **1.00 P / 1.00 R (F1 1.00, 0 FN, 0 FP)** vs 키워드 검색 **0.31 P / 0.57 R (F1 0.40, 15 FN, 44 FP)** vs 동일 담당자 **0.65 P / 0.49 R (F1 0.56, 18 FN, 9 FP)** (OpenTelemetry 단독: Relate 1.00/1.00 vs 키워드 0.21/0.56 [8 FN, 38 FP] vs 동일 담당자 0.60/0.17 [15 cross-SIG FN, 2 FP]).
+- **실제 stdio MCP 비교 (`docs/MCP_COMPARISON.md`):** `examples/ripple-review-contract.rl`(`0.326 ms`, 4개 영향, 저장된 `defer` 1건 반환) 및 `examples/otel-spec-corpus.rl`(`13.375 ms`, 18개 영향·5-hop·6 SIG, 저장된 `revise` 1건 반환)에서 평면 키워드 검색(인간 검토 사유 0건) 대비 구조적 우위를 실측 기록.
+- **실제 Chrome CDP 브라우저 QA (격리 `/Ripple/` WASM 서버 + 격리 로컬 Express 4391):** 데스크톱(`1280×900`) 및 모바일(`390×844`, `390/390` 가로 넘침 0건), EN/KO 양쪽에서 **콘솔 오류 0건 · 예외 0건 · HTTP 4xx/5xx 0건**. OTel 80문서 맵, What-If 토글(`18 → 35`), Live Cypher 콘솔 읽기 프리셋(`Relate WASM 1.6.0 · 1.3 ms · 25 rows`, 로컬 네이티브 `Relate 1.0.1 · 0.587 ms · 4 rows`) 및 `CREATE` 쓰기 차단, UTF-16 원문 모달, 라이브 `Apply & start review` + `Save & continue`(`1/5 recorded`) + `Reset session`, Storage owner 구버전 원문 배지, Graph insights(`109` 항목, `29.9 ms`)를 확인했다. 시각 검수 중 (1) OTel 65개 항목 요약에 Hugo 프론트매터/`<details>` 목차가 섞인 결함과 (2) 390px 모바일에서 Cypher 콘솔 우측이 CSS Grid 암묵 트랙으로 잘린 결함을 포착해 `shared/corpus-importer.ts`와 `src/insights.css`에서 수정·재빌드 후 재캡처로 해소했다.
+- **정직한 미완료·한계:** 원격 푸시·3-OS CI·Pages WASM 배포·`v0.3.0-hackathon` 릴리스·신규 데모 영상·Devpost 수정은 미실행이며, 독립 인간 사용자 테스트(X05–X09)는 **0명(미수집)**으로 남아 있다.
+
 ## X26 Track B 데모 영상·YouTube 공개 재생·Devpost 제출 페이지 감사 — 2026-12-05
 
 - **연결:** D26 · Track B 외부 제출 완료 검증.

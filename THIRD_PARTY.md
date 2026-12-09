@@ -8,19 +8,20 @@ Unmodified **Pretendard Variable 1.3.9**, by Kil Hyung-jin, is served from `publ
 
 ## Package dependencies
 
-| Dependency                                                               | License    | Role                          |
-| ------------------------------------------------------------------------ | ---------- | ----------------------------- |
-| `@relate/relate` and its native platform package                         | Apache-2.0 | Embedded graph engine         |
-| React and React DOM                                                      | MIT        | Interface                     |
-| Express                                                                  | MIT        | Local HTTP API                |
-| Zod                                                                      | MIT        | Input validation              |
-| Lucide React                                                             | ISC        | Icons                         |
-| `@xyflow/react`                                                          | MIT        | Interactive dependency canvas |
-| `@dagrejs/dagre`                                                         | MIT        | Automatic graph layout        |
-| `@fontsource-variable/ibm-plex-sans`                                     | OFL-1.1    | Locally served interface font |
-| `@fontsource-variable/space-grotesk`                                     | OFL-1.1    | Locally served heading font   |
-| TypeScript                                                               | Apache-2.0 | Type checking                 |
-| Vite, React Vite plugin, tsx, Prettier and installed `@types/*` packages | MIT        | Development and verification  |
+| Dependency                                                               | License    | Role                                 |
+| ------------------------------------------------------------------------ | ---------- | ------------------------------------ |
+| `@relate/relate` and its native platform package                         | Apache-2.0 | Embedded graph engine (Node)         |
+| `@relate/relate-wasm`                                                    | Apache-2.0 | Embedded graph engine (Browser WASM) |
+| React and React DOM                                                      | MIT        | Interface                            |
+| Express                                                                  | MIT        | Local HTTP API                       |
+| Zod                                                                      | MIT        | Input validation                     |
+| Lucide React                                                             | ISC        | Icons                                |
+| `@xyflow/react`                                                          | MIT        | Interactive dependency canvas        |
+| `@dagrejs/dagre`                                                         | MIT        | Automatic graph layout               |
+| `@fontsource-variable/ibm-plex-sans`                                     | OFL-1.1    | Locally served interface font        |
+| `@fontsource-variable/space-grotesk`                                     | OFL-1.1    | Locally served heading font          |
+| TypeScript                                                               | Apache-2.0 | Type checking                        |
+| Vite, React Vite plugin, tsx, Prettier and installed `@types/*` packages | MIT        | Development and verification         |
 
 Versions are pinned in `package.json` and `package-lock.json`. For exact copyright and license text, read each installed package's `LICENSE`, `LICENSE.txt`, `OFL.txt` or `NOTICE` files, including transitive dependencies and the native Relate package. This table is a direct-dependency inventory, not an exhaustive audit of a future binary distribution. A release that distributes built bundles or dependencies must retain all applicable upstream license and notice texts.
 
@@ -33,6 +34,8 @@ The inventory sample text, names and graph are synthetic project materials. Eval
 `evaluation/semver-deprecation.json` contains four unmodified excerpts of **Semantic Versioning 2.0.0**, originally authored by **Tom Preston-Werner**, with **the SemVer Team**. Source: [`semver.md` at commit `f99d5485190a47c0863949e7da810a5553e0ed4d`](https://github.com/semver/semver/blob/f99d5485190a47c0863949e7da810a5553e0ed4d/semver.md), under [Creative Commons Attribution 3.0 Unported (CC BY 3.0)](https://creativecommons.org/licenses/by/3.0/) ([legal code](https://creativecommons.org/licenses/by/3.0/legalcode)). The upstream document retains its own license; Ripple's MIT license does not relicense these excerpts. Each source records its URL, attribution, original range and hash. Ripple added hypothetical descriptions, release plans, graph relationships and expected results. No endorsement by the authors is implied. Source text in evaluation screen captures has the same attribution and license.
 
 `evaluation/async-owner.json` contains excerpts from Ripple's own MIT-licensed published documents. Both evaluations are AI-curated and not human-validated; see [scope and provenance](docs/EVALUATION.md).
+
+`evaluation/otel-spec-corpus.json` (and bundled `examples/otel-spec-corpus.rl`) contains 80 verbatim Markdown excerpts deterministically imported from **OpenTelemetry Specification** (`open-telemetry/opentelemetry-specification`, commit [`d3b3d66813f3aa0ca7206eb5a58e366cabfbe492`](https://github.com/open-telemetry/opentelemetry-specification/tree/d3b3d66813f3aa0ca7206eb5a58e366cabfbe492/specification)), authored by the OpenTelemetry Authors (CNCF) under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Each source records its original repository path, commit SHA, URL, UTF-16 range, and SHA-256 hash. Upstream excerpts retain Apache-2.0; Faultline added deterministic cross-reference extraction (`shared/corpus-importer.ts`) and a hypothetical configuration schema change proposal for impact evaluation. No endorsement by OpenTelemetry or CNCF is implied.
 
 ## Agent skills
 

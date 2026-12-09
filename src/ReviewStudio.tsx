@@ -334,7 +334,7 @@ export function ReviewStudio({
             <section className="studio-map" aria-label={t('Impact map')}>
               <div className="studio-map-heading">
                 <div>
-                  <h2>{t('Follow the ripple.')}</h2>
+                  <h2>{t('Follow the faultline.')}</h2>
                   <p>
                     {t('One change. {0} {1} to reconsider.', [
                       result.impacts.length,
@@ -826,7 +826,7 @@ export function ReviewStudio({
                   <p className="studio-decision-help">
                     {!draft.status
                       ? t(
-                          'Choose the response that fits this item. Ripple does not choose for you.',
+                          'Choose the response that fits this item. Faultline does not choose for you.',
                         )
                       : draft.status === 'keep'
                         ? t('This item still holds after the change.')
@@ -934,7 +934,7 @@ export function ReviewStudio({
                   {readOnlyPreview && (
                     <p className="helper">
                       {t(
-                        'Read-only static preview. Run Ripple locally (npm ci && npm run dev) to apply changes and save new decisions.',
+                        'Read-only static preview. Run Faultline locally (npm ci && npm run dev) to apply changes and save new decisions.',
                       )}
                     </p>
                   )}

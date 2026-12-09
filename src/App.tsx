@@ -15,6 +15,12 @@ import type {
 } from '../shared/types.js';
 import { api, ApiError } from './api.js';
 import { getCachedQuickCases, isStaticPreview } from './static-preview.js';
+import {
+  getCachedWasmMeta,
+  getCachedWasmQuickCases,
+  isWasmWorkbench,
+  resetWasmWorkbench,
+} from './wasm-client.js';
 import { Documents } from './Documents.js';
 import { GraphInsights } from './GraphInsights.js';
 import { History } from './History.js';
@@ -119,6 +125,9 @@ function EvidenceDialog({
 export function App() {
   const { t, language } = useI18n();
   const staticPreview = isStaticPreview();
+  const wasmWorkbench = isWasmWorkbench();
+  const browserDemo = wasmWorkbench || staticPreview;
+  const quickCases = wasmWorkbench ? getCachedWasmQuickCases() : getCachedQuickCases();
   const [workspace, setWorkspace] = useState<Workspace>();
   const [result, setResult] = useState<ImpactResult>();
   const [detail, setDetail] = useState<ChangeDetail>();
@@ -178,15 +187,22 @@ export function App() {
         if (abort.signal.aborted) return;
         setWorkspace(data);
         if (!initialized.current) {
-          const entry = resolveEntry(data, window.location.search);
-          setSelection(entry.selection);
-          setSelectedId(entry.itemId);
-          setEntryNotice(entry.warning);
+          const params = new URLSearchParams(window.location.search);
           const hasExplicitQuery =
-            new URLSearchParams(window.location.search).has('change') ||
-            new URLSearchParams(window.location.search).has('item');
-          if (!entry.selection.startsWith('proposal:') && (!staticPreview || hasExplicitQuery))
-            setStage('review');
+            params.has('proposal') || params.has('change') || params.has('item');
+          const wasmMeta = wasmWorkbench ? getCachedWasmMeta() : null;
+          if (wasmMeta && !hasExplicitQuery) {
+            setSelection(wasmMeta.defaultSelection);
+            setSelectedId(wasmMeta.defaultItemId);
+            setEntryNotice('');
+          } else {
+            const entry = resolveEntry(data, window.location.search);
+            setSelection(entry.selection);
+            setSelectedId(entry.itemId);
+            setEntryNotice(entry.warning);
+            if (!entry.selection.startsWith('proposal:') && (!browserDemo || hasExplicitQuery))
+              setStage('review');
+          }
           initialized.current = true;
         }
         setError('');
@@ -454,13 +470,21 @@ export function App() {
         {t('Skip to workspace')}
       </a>
       <div className="main-shell">
-        {staticPreview && (
-          <div className="static-preview-banner" role="region" aria-label={t('Static preview')}>
+        {browserDemo && (
+          <div
+            className="static-preview-banner"
+            role="region"
+            aria-label={wasmWorkbench ? t('Live browser Relate WASM') : t('Static preview')}
+          >
             <div className="static-preview-copy">
               <strong>
-                {t(
-                  'Read-only static preview generated from native Relate 1.0.1 · Run locally for edits & MCP',
-                )}
+                {wasmWorkbench
+                  ? t(
+                      'Live Relate WASM 1.6.0 in your browser · Interactive Apply, Review, Draft Scan & Live Cypher',
+                    )
+                  : t(
+                      'Read-only static preview generated from native Relate 1.0.1 · Run locally for edits & MCP',
+                    )}
               </strong>
               <a
                 href="https://github.com/piecemakerz/Ripple"
@@ -469,14 +493,44 @@ export function App() {
               >
                 {t('GitHub repository')}
               </a>
+              {wasmWorkbench && (
+                <button
+                  type="button"
+                  className="wasm-reset-btn"
+                  disabled={busy}
+                  onClick={async () => {
+                    setBusy(true);
+                    try {
+                      const nextMeta = await resetWasmWorkbench();
+                      const fresh = await api<Workspace>('/api/workspace');
+                      setWorkspace(fresh);
+                      setDrafts({});
+                      setReviewConflict(undefined);
+                      setReviewFailure(undefined);
+                      setSelection(nextMeta.defaultSelection);
+                      setSelectedId(nextMeta.defaultItemId);
+                      setStage('explore');
+                      showView('review');
+                      setNotice('Browser Relate WASM session reset to its initial curated state.');
+                    } catch (e) {
+                      setError((e as Error).message);
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  <RotateCcw size={13} aria-hidden="true" />
+                  {t('Reset session')}
+                </button>
+              )}
             </div>
-            {getCachedQuickCases().length > 0 && (
+            {quickCases.length > 0 && (
               <div
                 className="static-preview-cases"
                 role="group"
                 aria-label={t('Switch preview case')}
               >
-                {getCachedQuickCases().map((item) => (
+                {quickCases.map((item) => (
                   <button
                     key={item.id}
                     type="button"
@@ -498,12 +552,22 @@ export function App() {
         )}
         <header className="topbar">
           <a href={import.meta.env.BASE_URL} className="brand">
-            <span className="brand-symbol" aria-hidden="true">
-              <i />
-              <i />
-              <i />
+            <span className="brand-symbol brand-symbol-faultline" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 40 40" focusable="false">
+                <rect width="40" height="40" rx="11" fill="#21584c" />
+                <path
+                  d="M8 27 L16 19 L22 23 L32 12"
+                  fill="none"
+                  stroke="#f5f4e9"
+                  strokeWidth="2.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <circle cx="16" cy="19" r="3" fill="#f59e0b" />
+                <circle cx="32" cy="12" r="2.6" fill="#f5f4e9" />
+              </svg>
             </span>
-            ripple<span className="brand-dot">/</span>
+            faultline<span className="brand-dot">/</span>
           </a>
           <span className="topbar-divider" />
           <nav className="view-tabs" aria-label={t('Workspace views')}>
@@ -539,7 +603,11 @@ export function App() {
           <LanguageSelector />
           <span className="local-status">
             <span className="small-dot" />
-            {staticPreview ? t('Static preview (read-only)') : t('Local workspace')}
+            {wasmWorkbench
+              ? t('Relate WASM 1.6.0 (live)')
+              : staticPreview
+                ? t('Static preview (read-only)')
+                : t('Local workspace')}
           </span>
         </header>
         <main id="main-content" tabIndex={-1}>

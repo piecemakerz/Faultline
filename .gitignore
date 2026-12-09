@@ -11,4 +11,5 @@ test-results/
 playwright-report/
 *.rl
 !examples/ripple-review-contract.rl
+!examples/otel-spec-corpus.rl
 *.rl.lock

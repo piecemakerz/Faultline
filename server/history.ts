@@ -1,6 +1,7 @@
 import { z } from 'zod';
+import { decodeBase64Url, encodeBase64Url } from '../shared/crypto-utils.js';
 import type { HistoryEntry, HistoryPage } from '../shared/types.js';
-import type { RippleStore } from './store.js';
+import type { RippleStoreCore } from './store-core.js';
 import { AppError } from './errors.js';
 
 const timestamp = z.iso.datetime({ precision: 3 });
@@ -57,14 +58,12 @@ AND ($until = '' OR event.createdAt < $until)
 AND ($cursorTime = '' OR event.createdAt < $cursorTime OR (event.createdAt = $cursorTime AND event.id < $cursorId))
 RETURN event ORDER BY event.createdAt DESC, event.id DESC LIMIT $take`;
 
-export function readHistory(store: RippleStore, raw: unknown): HistoryPage {
+export function readHistory(store: RippleStoreCore, raw: unknown): HistoryPage {
   const input = inputSchema.parse(raw);
   let cursor: z.infer<typeof cursorSchema> | undefined;
   if (input.cursor) {
     try {
-      cursor = cursorSchema.parse(
-        JSON.parse(Buffer.from(input.cursor, 'base64url').toString('utf8')),
-      );
+      cursor = cursorSchema.parse(JSON.parse(decodeBase64Url(input.cursor)));
     } catch {
       throw new AppError(400, 'INVALID_CURSOR', 'Invalid history cursor. Reset the filters.');
     }
@@ -108,9 +107,7 @@ export function readHistory(store: RippleStore, raw: unknown): HistoryPage {
     entries: page,
     nextCursor:
       entries.length > input.limit && last
-        ? Buffer.from(JSON.stringify({ createdAt: last.createdAt, id: last.id })).toString(
-            'base64url',
-          )
+        ? encodeBase64Url(JSON.stringify({ createdAt: last.createdAt, id: last.id }))
         : null,
     pageSize: input.limit,
   };

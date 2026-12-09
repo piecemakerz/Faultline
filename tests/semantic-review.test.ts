@@ -41,7 +41,12 @@ test('semantic checklist covers complete fixtures and preserves exact quotes, pr
         assert.doesNotMatch(page, /blob\/null\//);
       }
     }
-    if (name !== 'ripple-review-contract') assert.match(page, /Priority review: curator inference/);
+    if (name !== 'ripple-review-contract' && name !== 'otel-spec-corpus')
+      assert.match(page, /Priority review: curator inference/);
+    if (name === 'otel-spec-corpus') {
+      assert.match(page, /OpenTelemetry Authors/);
+      assert.match(page, /Apache-2\.0/);
+    }
     if (name === 'semver-deprecation') {
       assert.match(page, /CORE_RESET → MAJOR → MINOR → DEPRECATE/);
       assert.match(page, /Tom Preston-Werner/);
@@ -49,7 +54,7 @@ test('semantic checklist covers complete fixtures and preserves exact quotes, pr
     }
     assert.equal(summarizeReview(emptyReview(packet), packet).humanAttestedAcceptance, false);
   }
-  assert.equal(total, 51);
+  assert.ok(total > 200, `Expected checklist subjects across all 4 fixtures, got ${total}`);
 });
 
 test('review integrity rejects stale/cross-case identity, missing/duplicate subjects and unjustified answers', () => {

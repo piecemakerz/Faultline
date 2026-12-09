@@ -1,7 +1,7 @@
-// Build the zero-install static GitHub Pages bundle (dist-pages/) from native Relate 1.0.1.
+// Build the zero-install interactive Relate WASM 1.6.0 GitHub Pages workbench (dist-pages/).
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
-import { writeStaticPreviewBundle } from './export-static-demo.js';
+import { writeCasesFixtureBundle } from './export-cases-bundle.js';
 
 const viteBin = resolve('node_modules/vite/bin/vite.js');
 const build = spawnSync(process.execPath, [viteBin, 'build'], {
@@ -14,5 +14,5 @@ const build = spawnSync(process.execPath, [viteBin, 'build'], {
 if (build.status !== 0) {
   process.exit(build.status ?? 1);
 }
-const summary = writeStaticPreviewBundle(resolve('dist-pages/static-demo.json'));
+const summary = writeCasesFixtureBundle(resolve('dist-pages/cases-bundle.json'));
 console.log(JSON.stringify(summary, null, 2));

@@ -129,7 +129,19 @@ export interface WorkspaceInsights {
     elapsedMs: number;
   };
 }
-export type CuratedCaseId = 'ripple-review-contract' | 'semver-deprecation' | 'async-owner';
+export type CuratedCaseId =
+  'ripple-review-contract' | 'semver-deprecation' | 'async-owner' | 'otel-spec-corpus';
+export interface ReadOnlyCypherResult {
+  columns: string[];
+  rows: Array<Record<string, unknown>>;
+  elapsedMs: number;
+  parseMs: number;
+  planMs: number;
+  executeMs: number;
+  engine: string;
+  version: string;
+  truncated: boolean;
+}
 export interface LoadedCaseResponse {
   caseName: CuratedCaseId;
   alreadyLoaded: boolean;

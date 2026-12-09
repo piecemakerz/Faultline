@@ -14,6 +14,7 @@ import {
 import type { CuratedCaseId, LoadedCaseResponse, WorkspaceInsights } from '../shared/types.js';
 import { api } from './api.js';
 import { isStaticPreview } from './static-preview.js';
+import { isWasmWorkbench } from './wasm-client.js';
 import { useI18n } from './i18n.js';
 import { itemTitle } from './sample-content.js';
 
@@ -24,8 +25,15 @@ const CURATED_CASES: {
   stats: string;
 }[] = [
   {
+    id: 'otel-spec-corpus',
+    title: 'OpenTelemetry 80-doc Specification corpus',
+    summary:
+      'Bulk-imported CNCF Apache-2.0 specification (80 Markdown files, 14 SIG teams): tightening Common Configuration reaches 18 downstream specs across 6 SIGs up to 5 hops away while excluding 61 unrelated specs.',
+    stats: '80 docs · 18 targets · 37 paths · 5 hops · 6 SIGs',
+  },
+  {
     id: 'ripple-review-contract',
-    title: 'Ripple review API contract change',
+    title: 'Review API contract change',
     summary:
       'Real codebase change: adding expectedRevision and requestId reaches the browser UI, evaluation worker, and the judge-store package two hops away, while excluding LANGUAGE.',
     stats: '6 excerpts · 4 targets · 4 paths',
@@ -112,13 +120,13 @@ export function GraphInsights({
   }
 
   const origin =
-    !isStaticPreview() && typeof window !== 'undefined'
+    !isStaticPreview() && !isWasmWorkbench() && typeof window !== 'undefined'
       ? window.location.origin
       : 'http://127.0.0.1:4317';
   const mcpConfig = JSON.stringify(
     {
       mcpServers: {
-        ripple: {
+        faultline: {
           command: 'npm',
           args: ['run', '--silent', 'mcp', '--', '--api', origin],
           cwd: '/path/to/Ripple',
@@ -128,7 +136,7 @@ export function GraphInsights({
     null,
     2,
   );
-  const rlCommand = 'npm run export:rl -- --case ripple-review-contract';
+  const rlCommand = 'npm run export:rl -- --case otel-spec-corpus';
 
   return (
     <section className="insights-view" aria-labelledby="insights-title">
@@ -235,7 +243,7 @@ export function GraphInsights({
                         className="studio-link"
                         onClick={() => onOpenProposal(entry.proposalId!)}
                       >
-                        {t('Explore ripple')}
+                        {t('Explore impact')}
                         <ArrowRight size={14} aria-hidden="true" />
                       </button>
                     )}

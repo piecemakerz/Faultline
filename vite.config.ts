@@ -5,7 +5,7 @@ const pagesBuild = process.env.RIPPLE_PAGES === '1';
 
 function relativePagesAssets(): Plugin {
   return {
-    name: 'ripple-relative-pages-assets',
+    name: 'faultline-relative-pages-assets',
     enforce: 'post',
     transformIndexHtml(html) {
       return html.replace(/href="\/favicon\.svg"/g, 'href="./favicon.svg"');
@@ -27,7 +27,8 @@ function relativePagesAssets(): Plugin {
 export default defineConfig({
   base: pagesBuild ? process.env.RIPPLE_PAGES_BASE || './' : '/',
   plugins: pagesBuild ? [react(), relativePagesAssets()] : [react()],
-  define: pagesBuild ? { 'import.meta.env.VITE_STATIC_PREVIEW': JSON.stringify('1') } : undefined,
+  define: pagesBuild ? { 'import.meta.env.VITE_WASM_WORKBENCH': JSON.stringify('1') } : undefined,
+  worker: { format: 'es' },
   build: pagesBuild ? { outDir: 'dist-pages', emptyOutDir: true } : undefined,
   server: { host: '127.0.0.1' },
 });

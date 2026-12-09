@@ -47,7 +47,7 @@ export function DecisionBrief({
       );
       const link = document.createElement('a');
       link.href = url;
-      link.download = `ripple-decision-brief-${detail.change.id.replace(/[^a-zA-Z0-9_-]/g, '_')}.md`;
+      link.download = `faultline-decision-brief-${detail.change.id.replace(/[^a-zA-Z0-9_-]/g, '_')}.md`;
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (error) {
@@ -178,7 +178,7 @@ export function DecisionBrief({
       </details>
       <p className="brief-footnote">
         {t(
-          'The download includes saved decisions, review history, dependency paths and original quotes with their source versions and character ranges. Unsaved drafts are excluded. Ripple does not generate decision reasons.',
+          'The download includes saved decisions, review history, dependency paths and original quotes with their source versions and character ranges. Unsaved drafts are excluded. Faultline does not generate decision reasons.',
         )}
       </p>
     </section>

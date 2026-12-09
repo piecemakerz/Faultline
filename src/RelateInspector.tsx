@@ -1,9 +1,60 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, Database, GitBranch, Terminal } from 'lucide-react';
-import type { EvidenceDetail, ImpactTrace, UpstreamResult } from '../shared/types.js';
+import { ArrowUpRight, Database, GitBranch, Play, Terminal } from 'lucide-react';
+import type {
+  EvidenceDetail,
+  ImpactTrace,
+  ReadOnlyCypherResult,
+  UpstreamResult,
+} from '../shared/types.js';
 import { api } from './api.js';
 import { useI18n } from './i18n.js';
 import { itemTitle } from './sample-content.js';
+
+interface CypherPreset {
+  id: string;
+  label: string;
+  cypher: string;
+}
+
+function buildPresets(targetId: string): CypherPreset[] {
+  return [
+    {
+      id: 'paths',
+      label: 'Confirmed multi-hop paths',
+      cypher: `MATCH p=(i:Item)-[:DEPENDS_ON*1..8 {status:'confirmed'}]->(a:Item {id:'${targetId.replace(/'/g, '')}'})
+WHERE i.id <> a.id AND all(n IN nodes(p) WHERE single(m IN nodes(p) WHERE m.id = n.id))
+RETURN i.title AS impacted, i.owner AS owner, length(p) AS hops
+ORDER BY hops ASC, impacted ASC LIMIT 25`,
+    },
+    {
+      id: 'cross-owner',
+      label: 'Cross-team dependencies',
+      cypher: `MATCH (from:Item)-[r:DEPENDS_ON {status:'confirmed'}]->(to:Item)
+WHERE from.owner <> to.owner
+RETURN from.title AS dependent, from.owner AS dependentOwner, to.title AS upstream, to.owner AS upstreamOwner
+ORDER BY dependentOwner, dependent LIMIT 25`,
+    },
+    {
+      id: 'reviews',
+      label: 'Saved review decisions',
+      cypher: `MATCH (h:ReviewEvent)-[:FOR_REVIEW]->(r:Review)-[:FOR_ITEM]->(i:Item)
+RETURN i.title AS item, h.status AS decision, h.reason AS reason, h.createdAt AS recordedAt
+ORDER BY h.createdAt DESC LIMIT 20`,
+    },
+    {
+      id: 'guard',
+      label: 'Test write guard (blocked)',
+      cypher: `CREATE (:BlockedWrite {note: 'Read-only console refuses mutations'})`,
+    },
+  ];
+}
+
+function formatCell(value: unknown): string {
+  if (value === null || value === undefined) return '—';
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  return JSON.stringify(value);
+}
 
 export function RelateInspector({
   targetId,
@@ -23,6 +74,18 @@ export function RelateInspector({
   const [upstream, setUpstream] = useState<UpstreamResult>();
   const [loadingUpstream, setLoadingUpstream] = useState(false);
   const [open, setOpen] = useState(false);
+
+  const presets = buildPresets(targetId);
+  const [cypherText, setCypherText] = useState(presets[0].cypher);
+  const [cypherBusy, setCypherBusy] = useState(false);
+  const [cypherError, setCypherError] = useState('');
+  const [cypherResult, setCypherResult] = useState<ReadOnlyCypherResult>();
+
+  useEffect(() => {
+    setCypherText(buildPresets(targetId)[0].cypher);
+    setCypherResult(undefined);
+    setCypherError('');
+  }, [targetId]);
 
   useEffect(() => {
     const abort = new AbortController();
@@ -57,6 +120,23 @@ export function RelateInspector({
       });
     return () => abort.abort();
   }, [open, selectedId]);
+
+  async function runCypher(statement: string) {
+    setCypherBusy(true);
+    setCypherError('');
+    try {
+      const res = await api<ReadOnlyCypherResult>('/api/cypher/query', {
+        method: 'POST',
+        body: JSON.stringify({ cypher: statement, maxRows: 50 }),
+      });
+      setCypherResult(res);
+    } catch (error) {
+      setCypherResult(undefined);
+      setCypherError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setCypherBusy(false);
+    }
+  }
 
   if (!trace) return null;
   const { telemetry } = trace;
@@ -119,6 +199,92 @@ export function RelateInspector({
             <code>{telemetry.cypher}</code>
           </pre>
         </div>
+
+        <div className="relate-console-box">
+          <div className="relate-cypher-head">
+            <Play size={14} aria-hidden="true" />
+            <span>{t('Live Cypher console (read-only)')}</span>
+          </div>
+          <div className="relate-console-presets" role="group" aria-label={t('Cypher presets')}>
+            {presets.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                className="relate-preset-btn"
+                onClick={() => {
+                  setCypherText(preset.cypher);
+                  void runCypher(preset.cypher);
+                }}
+              >
+                {t(preset.label)}
+              </button>
+            ))}
+          </div>
+          <textarea
+            className="relate-console-input"
+            rows={4}
+            spellCheck={false}
+            aria-label={t('Read-only Cypher statement')}
+            value={cypherText}
+            onChange={(event) => setCypherText(event.target.value)}
+          />
+          <div className="relate-console-actions">
+            <button
+              type="button"
+              className="studio-button secondary"
+              disabled={cypherBusy || !cypherText.trim()}
+              onClick={() => void runCypher(cypherText)}
+            >
+              <Play size={14} aria-hidden="true" />
+              {cypherBusy ? t('Running…') : t('Run Cypher (read-only)')}
+            </button>
+            {cypherResult && (
+              <span className="relate-metrics">
+                {t('{0} {1} · {2} ms · {3} rows', [
+                  cypherResult.engine,
+                  cypherResult.version,
+                  cypherResult.elapsedMs,
+                  cypherResult.rows.length,
+                ])}
+              </span>
+            )}
+          </div>
+          {cypherError && (
+            <div className="relate-console-error" role="alert">
+              {cypherError}
+            </div>
+          )}
+          {cypherResult && (
+            <div className="relate-console-table-wrap">
+              {cypherResult.rows.length === 0 ? (
+                <p className="helper">{t('Query returned 0 rows.')}</p>
+              ) : (
+                <table className="relate-console-table">
+                  <thead>
+                    <tr>
+                      {cypherResult.columns.map((col) => (
+                        <th key={col}>{col}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {cypherResult.rows.map((row, idx) => (
+                      <tr key={idx}>
+                        {cypherResult.columns.map((col) => (
+                          <td key={col}>{formatCell(row[col])}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+              {cypherResult.truncated && (
+                <p className="helper">{t('Showing the first 50 rows.')}</p>
+              )}
+            </div>
+          )}
+        </div>
+
         {selectedId && (
           <div className="relate-upstream-box">
             <div className="relate-cypher-head">

@@ -56,7 +56,7 @@ export async function prepareCase(
       kind: item.kind,
       title: item.title,
       body: item.body,
-      owner: 'Evaluation maintainer',
+      owner: item.owner ?? 'Evaluation maintainer',
       evidence: evidence(item.evidence),
     });
     ids.items[item.key] = saved.id;

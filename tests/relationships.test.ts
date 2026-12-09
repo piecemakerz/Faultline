@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
+import { WORKSPACE_LIMITS } from '../shared/limits.js';
 import { RippleStore } from '../server/store.js';
 import { Ingestion } from '../server/ingestion.js';
 import { createApp } from '../server/app.js';
@@ -233,7 +234,7 @@ test('replacement HTTP validation, conflicts and historical record cap', async (
     const value = await first.json();
     assert.equal((await (await send(input)).json()).id, value.id);
     assert.equal((await send({ ...input, requestId: randomUUID() })).status, 409);
-    for (let i = store.workspace().dependencies.length; i < 200; i++)
+    for (let i = store.workspace().dependencies.length; i < WORKSPACE_LIMITS.dependencies; i++)
       store.query(
         "MATCH (a:Item {id:'T3'}), (b:Item {id:'A1'}) CREATE (a)-[:DEPENDS_ON {id:$id, status:'superseded'}]->(b)",
         { id: randomUUID() },
